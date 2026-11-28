@@ -1,232 +1,260 @@
-# MX Control
+# LogiCenter
 
-**Logitech device settings for the [Omarchy](https://omarchy.org/) bar — plus a full settings window.**
+**A beautiful, keyboard-first control center for Logitech MX mice and keyboards on [Omarchy](https://omarchy.org/).**
 
-A Quattro plugin for Logitech MX mice and keyboards using Solaar’s HID++ support. Available controls depend on the model, firmware, and connection; receiver support does not guarantee support for every attached peripheral.
+LogiCenter brings battery, pointer, scroll, button, key, profile, and automation controls into one place. It runs as a native Omarchy shell plugin (Quickshell), so it follows your theme, opens from the bar, and never starts a second shell.
 
-Inspired by Logi Options+, with partial hardware-settings coverage. Supported HID++ controls now have plugin-owned shortcuts, exact app-specific overrides, directional gestures, and short shortcut sequences on Omarchy’s Lua-based Hyprland. Flow, cloud backup, firmware management, and the full Smart Actions workflow are not implemented. Real-device validation of the new action runtime is still required. See the [feature parity review and roadmap](docs/options-parity-review.md).
+> Independent community project. Not affiliated with or endorsed by Logitech.
 
-It lives inside the long-running `omarchy-shell` process. It never starts a second Quickshell instance.
+![LogiCenter settings window](docs/settings-point-scroll.png)
 
-<p align="center">
-  <img src="preview.png" alt="MX Control settings window on Omarchy: MX Master 3S over Bluetooth at 850 DPI with macOS-style acceleration, SmartShift, high-resolution scroll, and thumb wheel controls" width="702">
-</p>
+## Why LogiCenter
+
+Logitech's desktop software does not exist on Linux. Solaar exposes the HID++ protocol, but its interface is built for debugging settings, not for daily use. LogiCenter turns that foundation into a focused desktop experience:
+
+- **One deck for every MX device** — mice, keyboards, and future models through the same dynamic HID++ discovery.
+- **Beautiful by default** — theme-aware surfaces, an icon sidebar, clear cards, and no raw protocol noise.
+- **Keyboard-first** — every section is reachable from the keyboard (`Ctrl+1` … `Ctrl+5`), and the whole app follows Omarchy's focus and motion language.
+- **Actions, not just settings** — open the Omarchy menu, run built-in commands, launch apps, send shortcuts, or chain a mixed sequence.
+- **Truly local** — profiles, actions, and pointer preferences stay on your computer. No account, no cloud, no telemetry.
+
+## Screenshots
+
+| Point & scroll | Buttons & actions |
+| --- | --- |
+| ![Point & scroll](docs/settings-point-scroll.png) | ![Buttons and actions](docs/settings-actions.png) |
+
+| Language and credits | Compact layout |
+| --- | --- |
+| ![Language selector](docs/settings-language.png) | ![Compact layout](docs/settings-compact.png) |
+
+## Supported devices
+
+LogiCenter asks each device which HID++ controls it exposes. It is not limited to a hardcoded model list, so new MX devices usually appear as soon as Solaar can open them.
+
+| Family | Examples | What works |
+| --- | --- | --- |
+| **MX Master mice** | MX Master 3, 3S, 4 | Battery, DPI, SmartShift, scroll, thumb wheel, button actions, gestures, profiles |
+| **MX Keys keyboards** | MX Keys, MX Keys S, MX Keys Mini, MX Keys for Business | Battery, Fn swap, backlight, key actions, profiles |
+| **MX Mechanical** | MX Mechanical, MX Mechanical Mini | Battery, backlight, key actions, profiles |
+| **Craft** | Craft Advanced Keyboard | Battery, backlight, crown/key settings as reported |
+| **Future MX devices** | — | Dynamic discovery; add labels and presets in `Model.js` when a new control appears |
+
+**MX Master 4 note:** the new haptic / Actions Ring button is exposed as control `416` and is labeled **Actions Ring (Haptic)**. Assign it the Omarchy menu, a built-in command, an app, or a sequence.
+
+### What is and is not a button
+
+On MX Master 3/3S/4:
+
+| Control | Software action? | Notes |
+| --- | --- | --- |
+| Left / right click | No | Hardware remap only; diverting would break normal clicking |
+| Middle / scroll click | Yes | Usually a middle click |
+| Back / forward | Yes | Great for navigation or app actions |
+| Gesture button | Yes | Click plus up/down/left/right gestures |
+| SmartShift button | Yes | Taking it over stops the hardware ratchet toggle |
+| Actions Ring / haptic (MX 4) | Yes | Control `416`; click plus gestures |
+| Thumb wheel | No | A scroll axis, not a button; invert and HID++ mode are configurable |
 
 ## Install
 
-Review the code first. Plugins run unsandboxed as your user.
+### 1. Install the plugin
 
 ```sh
-omarchy plugin add https://github.com/zachwilke/omarchy-mxcontrol.git
+omarchy plugin add https://github.com/luizeof/logicenter.git
+omarchy plugin enable io.github.luizeof.logicenter
 ```
 
-That clones the repo into `~/.config/omarchy/plugins/io.github.zachwilke.mx/` and leaves it **disabled**. Read the files, then:
+The plugin is cloned into:
 
-```sh
-omarchy plugin enable io.github.zachwilke.mx
-omarchy pkg add solaar
+```text
+~/.config/omarchy/plugins/io.github.luizeof.logicenter/
 ```
 
-Or do both in one step after you have reviewed the source:
-
-```sh
-omarchy plugin add https://github.com/zachwilke/omarchy-mxcontrol.git --enable
-omarchy pkg add solaar
-```
-
-Solaar is optional until you want to change settings. Without it the bar still lists connected MX devices. After installing Solaar, reconnect the device (or toggle its Bluetooth channel / unplug and replug the receiver) so the hidraw udev rules apply.
-
-Move the widget if you want it somewhere else:
-
-```sh
-omarchy bar move io.github.zachwilke.mx --section right
-```
-
-`omarchy plugin add` only clones files and toggles enabled state. It does not run install hooks, does not use sudo, and does not overwrite your Hyprland or Solaar config.
-
-## Remove
-
-```sh
-omarchy plugin disable io.github.zachwilke.mx
-omarchy plugin remove io.github.zachwilke.mx
-```
-
-Removal deletes the plugin checkout and takes the widget out of the bar. On unload the helper stops and removes its command files and lock from the private runtime directory (`$XDG_RUNTIME_DIR/omarchy-mx/` or `/run/user/$UID/omarchy-mx/`). A `status.json` snapshot may remain as a warm-start cache; it lives on tmpfs and vanishes on reboot, and the UI treats it as stale until a live helper heartbeats it again.
-
-Left in place on purpose:
-
-| Path | Why it stays |
-| --- | --- |
-| `solaar` package | Shared system package; other tools may use it |
-| `~/.config/solaar/` | Your saved device profiles |
-| Device onboard settings | DPI, SmartShift, remaps live on the hardware |
-| `~/.config/omarchy-mx/` | Local profiles, software action assignments, and pointer acceleration choices |
-
-Nothing in `~/.config/hypr/` or the rest of `~/.config/omarchy/` is rewritten except the bar layout entry that `omarchy plugin remove` already owns.
-
-## Usage
-
-| Input | Action |
-| --- | --- |
-| Left click | Open or close the bar popover |
-| Right click | Re-read everything live from the device (bypasses the settings cache) |
-| Hover **i** | Explain that setting |
-| Escape | Close the popover or settings window |
-| `j` / `k` | Move the popover cursor |
-| Enter | Activate the focused control |
-| `r` in the popover / Ctrl+R in settings | Refresh |
-| **All settings** | Open the full settings window |
-
-```sh
-omarchy-shell shell summon io.github.zachwilke.mx '{}'
-omarchy-shell shell hide io.github.zachwilke.mx
-```
-
-`summon` opens the **settings window** (remaps, divert/gestures, keyboard extras, profiles). The bar icon still opens the lean popover.
-
-### Bar popover
-
-- Battery and connection (Bluetooth, USB, Bolt, Unifying, Lightspeed)
-- Sensitivity in 50 DPI steps, including **8K** (8000 DPI)
-- SmartShift, invert scroll, high-resolution scroll
-- Thumb-wheel invert
-- Easy Switch hosts
-
-### Settings window
-
-A sidebar on wide windows and wrapping tabs on smaller windows separate device controls, button/key actions, Easy Switch, local profiles, and Advanced settings. The window follows the active Omarchy theme and lists only controls reported by the device.
-
-![Settings window showing the Point & scroll page for an MX Master 3S](docs/settings-preview.png)
-
-- Hardware button/key remaps, shown as labeled controls
-- Shortcuts and sequences of up to eight shortcuts, with a recorder and common presets
-- App-specific overrides: select an open app or enter its exact Hyprland class
-- Click plus up/down/left/right gestures on controls that expose raw XY reporting
-- Optional external Solaar rule handling remains under **Hardware remaps & Solaar rules**
-- Advanced scalar and keyed settings, including pointer speed and report rate when supported
-- Rename Easy Switch channels (names are stored on the device and show on every computer)
-- Keyboard Fn swap, backlight, platform, disable Caps/Win/Insert
-- Local profiles on this computer (`~/.config/omarchy-mx/profiles.json`) — not Logi cloud, Easy Switch channel is not stored
-- **macOS-style acceleration** per mouse, saved with each profile (see below)
-
-### Pointer acceleration
-
-Coming from a Mac, Linux's default pointer feel can seem flat. **Point & scroll** (and the bar popover) has a **macOS-style acceleration** toggle for each mouse. On, the pointer speeds up as you move faster and stays precise on slow moves; DPI remains the base tracking speed. Off restores whatever your Hyprland `input.accel_profile` says.
-
-The toggle is stored per device in `~/.config/omarchy-mx/pointer.json` and captured by **Save** on the Profiles page, so a "Work" profile can be accelerated while "Games" stays flat. Applying a profile restores its acceleration choice along with the hardware settings.
-
-Under the hood the helper builds a libinput custom acceleration curve scaled to the mouse's current DPI and hands it to Hyprland at runtime through `hl.device({ name = ..., accel_profile = "custom …" })` over the compositor socket. It only ever names the Hyprland device that belongs to that mouse's evdev node, never edits `~/.config/hypr/`, re-applies after a Hyprland config reload, and reverts to the global profile when the toggle is turned off or the helper exits normally. If Hyprland has `input.force_no_accel` on, acceleration cannot apply and the page says so.
-
-### Software actions
-
-Open **Buttons & actions** (or **Keys & actions**), choose a control, leave **Application** at **All apps**, and record a shortcut or select a preset. Save it to activate the action. You can then save overrides for individual apps. An All apps action is required so the control remains useful outside those apps; removing it also removes that control’s app overrides.
-
-The recorder handles letters, numbers, F1–F12, and common navigation keys. Other key names, such as `XF86AudioPlay`, can be entered manually.
-
-For sequences, enter one shortcut per line (up to eight), for example `CTRL+c` followed by `CTRL+Tab`. Steps are separated by 60 ms. They target the same window, and execution stops if focus changes. These are application shortcuts, not arbitrary shell commands or compositor bindings.
-
-For gestures, select **Directional gestures** on a supported control. Configure its click action and any of the four directions. An empty direction does nothing. Actions fire on release; a short movement is treated as a click. Motion is captured while a gesture-enabled button is held, including when an app override uses a simple shortcut. Complex multi-segment gestures, configurable delays, and app-launch steps are not implemented.
-
-Assignments live in `~/.config/omarchy-mx/actions.json`, separately from hardware profiles. The helper automatically resumes saved assignments (and saved pointer acceleration) when the plugin loads. It uses Solaar's library and its own notification read handles; the Solaar GUI does not need to run. Controls already diverted to Solaar are rejected: set their rule handling to **Regular** first, and do not run a separate Solaar rule for the same control.
-
-The action runtime uses temporary diversion, verifies the device’s reported flags, and restores regular input when an assignment is removed or the helper exits normally. If the helper is forcibly killed or a device cannot acknowledge restoration, reconnect that device. After a device wakes or reconnects, a heartbeat checks/rearms its controls (up to 60 seconds). The UI reports listener/dispatch failures. Hardware testing across actual device models and transports remains necessary.
-
-
-## Configure
-
-Settings live on the bar layout entry in `~/.config/omarchy/shell.json`. The plugin does not keep a separate config file.
-
-| Key | Default | Meaning |
-| --- | --- | --- |
-| `refreshIntervalSec` | `15` | How often to rescan hidraw when the helper is idle. Cheap sysfs only — it does not open HID++. |
-| `selectedDevice` | `""` | Preferred device id; empty prefers the mouse |
-
-## External dependencies
-
-Nothing is installed automatically. `omarchy plugin add` only clones this repo.
-
-### Required (already on Omarchy)
-
-| Dependency | Package | Used for |
-| --- | --- | --- |
-| Omarchy 4 / Quattro | `omarchy` | Hosts the plugin inside `omarchy-shell` (Quickshell). No second Quickshell process. |
-| Python 3 | `python` | Runs `mxctl.py`. Only the stdlib is imported unless Solaar is present. |
-| bash | `bash` | Optional **Reload udev** command line only. |
-
-### Optional
-
-| Dependency | Package | License | Used for |
-| --- | --- | --- | --- |
-| [Solaar](https://github.com/pwr-Solaar/Solaar) | `solaar` (Arch extra) | GPL-2.0-or-later | HID++ read/write through `logitech_receiver` and `solaar.configuration`. Also ships the udev rules that make `/dev/hidraw*` user-accessible. |
-| BlueZ | `bluez` | GPL-2.0-or-later | Battery overlay via `Quickshell.Bluetooth` when the HID++ helper is not open. |
-| udev | `systemd` | LGPL-2.1-or-later | Only if you click **Reload udev**. |
-
-Install Solaar yourself:
+### 2. Install Solaar (required for HID++ settings)
 
 ```sh
 omarchy pkg add solaar
 ```
 
-The panel’s **Install Solaar** button runs that same command in a terminal (`omarchy-launch-tui`). It does not install packages silently.
+Without Solaar the bar can still show a Bluetooth battery overlay, but settings and actions need HID++ access. After installing Solaar, reconnect the device or toggle its Bluetooth channel so the udev rules apply.
 
-### Commands this plugin may start
+### 3. Open the panel
 
-| Command | When | Privilege |
-| --- | --- | --- |
-| `python3 mxctl.py discover` | Periodic hidraw scan | User |
-| `python3 mxctl.py serve` | After you open the panel (keeps hidraw open) | User |
-| `python3 mxctl.py write-cmd` | Panel setting changes (writes one `cmd-*.json` per change) | User |
-| `python3 mxctl.py runtime-dir` | Creates the private runtime directory | User |
-| `python3 mxctl.py cleanup` | Plugin unload / remove | User |
-| `hyprctl -j clients` | Populate the application picker when settings opens | User |
-| Hyprland command socket: `j/activewindow` | Resolve and verify an action’s target window | User |
-| Hyprland command socket: `/dispatch hl.dsp.send_shortcut(...)` | Run a user-configured shortcut | User |
-| `omarchy-launch-tui omarchy pkg add solaar` | **Install Solaar** button | User; you confirm the package install |
-| `omarchy-launch-tui sudo bash -lc 'udevadm control --reload-rules && udevadm trigger'` | **Reload udev** button | You type your password in a terminal. Never run automatically. |
+- **Left click** the LogiCenter icon in the bar: summary popover.
+- **Right click** the icon: full settings window.
+- **Middle click**: refresh everything live from the device.
 
-No pip packages, no AUR-only packages, no remote downloads, no install hooks.
+Or from a terminal:
 
-### Runtime files
+```sh
+omarchy-shell shell summon io.github.luizeof.logicenter '{}'
+omarchy-shell shell hide io.github.luizeof.logicenter
+```
 
-`$XDG_RUNTIME_DIR/omarchy-mx/` when that variable is set, otherwise `/run/user/$UID/omarchy-mx/` (`status.json`, a `cmd-*.json` command spool, `mxctl.lock`). Each command is its own spool file so quick bursts of changes are never lost. Created mode `0700` as your user. Never `/tmp`. Command files and the lock are deleted by `mxctl.py cleanup` when the plugin unloads; leftover commands from a dead session are purged at the next start so they can never replay.
+## A shortcut and an app launcher entry
 
-### Privileges
+Add a keybinding in `~/.config/hypr/bindings.lua`:
 
-The helper talks to `/dev/hidraw*` as your user. Solaar’s udev rules grant that access after you install Solaar and reconnect the device. The plugin never writes `/etc`, never edits `~/.config/hypr/`, and never starts a second Quickshell process. Pointer acceleration is set at runtime over Hyprland's own socket and is not persisted into any Hyprland config file.
+```lua
+o.bind("SUPER + CTRL + M", "LogiCenter", "omarchy-shell shell summon io.github.luizeof.logicenter '{}'")
+```
 
-`~/.config/solaar/` is Solaar’s own store. This plugin may update it when you change a setting (through Solaar’s library). Removal does not delete that directory.
+Add a desktop entry at `~/.local/share/applications/logicenter.desktop`:
 
-## Develop
+```ini
+[Desktop Entry]
+Type=Application
+Name=LogiCenter
+Comment=Logitech MX mouse and keyboard settings
+Exec=omarchy-shell shell summon io.github.luizeof.logicenter {}
+Icon=input-mouse
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=logitech;mouse;keyboard;mx;mx master;mx keys;solaar;hid++;
+```
 
-Action tests use synthetic HID++ packets, mocked control flags, and mocked Hyprland calls. They never send keys to real applications or change connected hardware.
+Omarchy's app launcher reads the entry automatically.
+
+## The settings window
+
+### Point & scroll / Keyboard
+
+- **Sensitivity** in 50 DPI steps, including 8K where the sensor supports it.
+- **macOS-style acceleration** per mouse, stored with each profile.
+- **SmartShift**, scroll inversion, high-resolution scroll, thumb-wheel direction.
+- **Keyboard Fn swap**, backlight, platform layout, and Caps/Win/Insert locks.
+
+### Buttons & actions / Keys & actions
+
+- **Shortcut / sequence** — a key chord, or up to eight shortcuts.
+- **Directional gestures** — click plus up/down/left/right. Each field accepts a shortcut or one action line.
+- **Omarchy menu** — toggle, summon, or close the menu. Choose `root`, `system`, `theme`, `keybindings`, `region`, `about`, or a custom submenu id.
+- **Omarchy command** — a fixed whitelist of built-in actions: night light, idle, bar, full-screen desktop, animations, do not disturb, screensaver, suspend, theme sync, screenshots, OCR, QR, screen recording, clipboard, emoji, keybindings, lock, logout, reboot, shutdown.
+- **Launch app** — browser, terminal, files, editor, Spotify, Signal, 1Password, Discord, manual, system info, screensaver, or an `http(s)` URL as a web app.
+- **Action sequence** — mix everything, one action per line.
+
+**Per-app overrides:** save an **All apps** action first, then add overrides for a specific Hyprland app class.
+
+**Presets:** every MX Master and MX Keys control gets suggested actions. Click a preset to fill the form, then **Save assignment**.
+
+### Easy Switch
+
+Rename paired computers. Names are stored on the device, so they follow you to every computer.
+
+### Profiles
+
+Save and restore hardware settings and the pointer acceleration choice. Profiles are local to this computer (`~/.config/logicenter/profiles.json`), not Logitech cloud profiles.
+
+### Advanced
+
+Additional scalar and keyed settings exposed by the device, plus HID++ rule handling.
+
+## Action sequence syntax
+
+```text
+CTRL+c
+menu toggle system
+command nightlight-toggle
+launch browser
+launch webapp https://youtube.com
+```
+
+- A line without a prefix is a shortcut.
+- `menu <toggle|summon|close> [route]`
+- `command <id>` — IDs come from the **Omarchy command** dropdown.
+- `launch <target> [url]` — targets come from the **Launch app** dropdown.
+- Up to 16 steps.
+
+Shortcut steps target the window focused when the action starts. Put them before a menu or launch step.
+
+## Languages
+
+LogiCenter ships with **English**, **Português (Brasil)**, and **Español** for the application chrome. Pick a language in the sidebar; the choice is stored in the bar entry settings and survives updates.
+
+Translations live in [`I18n.js`](I18n.js). To add a language:
+
+1. Copy the `en` table.
+2. Translate the values.
+3. Add the language to `LANGUAGES`.
+4. Run `node test/settings_model.js` and open a pull request.
+
+Unknown keys fall back to English, so a partial translation is always safe.
+
+## Keyboard support
+
+- Use `Ctrl+1` … `Ctrl+5` to jump between sections.
+- `Tab` / `Shift+Tab` move through controls; `Enter` / `Space` activate.
+- `Escape` closes the window.
+- `Ctrl+R` refreshes.
+- The sidebar has an explicit **Close** button and a language selector.
+- MX Keys and MX Mechanical keys are discovered dynamically; the editor labels dictation, emoji, capture, and mic-mute controls and offers presets where an Omarchy command exists.
+
+## Architecture
+
+```text
+omarchy-shell (Quickshell)
+└── LogiCenter plugin
+    ├── BarWidget.qml        bar icon + summary popover
+    ├── Panel.qml            popover
+    ├── MxSettings.qml       full settings window
+    ├── ActionEditor.qml     action/preset editor
+    ├── Model.js             status parsing and device/control profiles
+    ├── I18n.js              translations
+    ├── Service.qml          one shared service for all monitors
+    ├── mxctl.py             HID++ helper and command spool
+    ├── mxactions.py         shortcuts, menus, commands, launchers, sequences
+    └── mxpointer.py         per-device pointer acceleration
+```
+
+- **Discovery** reads sysfs first (cheap, no HID++), then Solaar when the panel opens.
+- **One helper** serves every bar widget and the settings window.
+- **Actions** use temporary HID++ diversion and restore regular input when removed or when the helper exits.
+- **Runtime files** live in `$XDG_RUNTIME_DIR/logicenter/`; user data lives in `~/.config/logicenter/`.
+
+## Adding a new device
+
+1. Connect the device with Solaar installed.
+2. Open **Buttons & actions**. New controls appear automatically from `divert-keys`.
+3. Add friendly labels and presets in `Model.js` (`controlLabel` / `controlPresets`).
+4. Add a regression check in `test/settings_model.js` if the model has a unique control.
+5. Run the tests and open a pull request.
+
+There is no model allowlist to update for basic support; only the labels and presets are model-aware.
+
+## Development
 
 ```sh
 omarchy plugin validate .
 python3 mxctl.py discover
 python3 mxctl.py cleanup
 python3 -m unittest discover -s test -v
-node test/plain_hid_text.js
 node test/settings_model.js
-python3 test/service_recovery.py # isolated integration test; requires Quickshell
+node test/plain_hid_text.js
 ```
 
-Battery: readings come from the kernel's `hidpp_battery_*` power-supply nodes first — the kernel keeps them current from device battery events, so they are fresh at zero HID++ radio cost and work for every connection type, even before the helper ever runs. While the helper is serving it re-checks them on every wake (≤30 s) and publishes on change; the HID++ radio read remains only as a slow fallback for devices the kernel does not cover. Bluetooth devices additionally get the BlueZ battery overlay as a last resort.
+The tests use synthetic HID++ packets, mocked control flags, and mocked Hyprland calls. They never change connected hardware.
 
-Idle cost: the bar path only scans sysfs (no Solaar import, no hidraw open). The manifest declares a `service` entry point, so the shell instantiates **one shared Service** for the whole plugin — every monitor's bar widget and the settings window drive the same helper, device selection, and snapshot. On shells without plugin services, each widget falls back to a local instance (passive except for one active owner). After you open the panel the helper blocks on inotify for spooled `cmd-*.json` files and hidraw plug events; a 60-second heartbeat re-reads only the battery and stamps the snapshot fresh. Initial reads stream: the helper publishes after every HID++ setting read, so the first controls paint while the rest of the burst is still running.
+## Troubleshooting
 
-While macOS-style acceleration is on for any mouse, the helper also keeps one connection to Hyprland's event socket so it can re-send the device curve after `configreloaded`; with every mouse on the system default that socket stays closed. When software actions are configured, independent read handles block on HID++ button/motion notifications; their workers also block when idle. Shortcuts use direct Hyprland socket requests with a 350 ms deadline and bounded replies, without spawning processes. The 60 ms sequence spacing applies only between steps. Ordinary setting changes keep action listeners running; profile operations pause only the target device. Listener failures wake the helper to restore input on its main thread, and retries back off up to 60 seconds. Assigned controls are checked on the existing heartbeat so they can recover after sleep. With no assignments, these listeners are not started.
+| Symptom | Fix |
+| --- | --- |
+| No device / empty panel | Install Solaar, reconnect the mouse, or right-click the bar icon to refresh. |
+| No HID++ access | `omarchy pkg add solaar`, then reconnect the device or reload udev. |
+| Action does not start | Remove the control's software assignment, set its Solaar rule handling to **Regular**, then save again. |
+| Button stopped working after a crash | Set the control's rule handling to **Regular** in Solaar, or reconnect the device. |
+| Panel is stale after a reconnect | Right-click the icon to refresh, or run `omarchy-shell shell summon io.github.luizeof.logicenter '{}'` again. |
 
-The settings service backs off after helper crashes and bounds its initial snapshot polling to 60 seconds; file watching continues afterward. See the [performance and stability review](docs/performance-stability-review.md) for measurements, regression coverage, and remaining hardware checks.
+## Credits
 
-Saved files under `~/.config/omarchy/plugins/io.github.zachwilke.mx/` reload automatically. If a change looks stale:
+LogiCenter is a fork of [**MX Control**](https://github.com/zachwilke/omarchy-mxcontrol) by [Zach Wilke](https://github.com/zachwilke). The original project built the HID++ discovery, shared service, action runtime, pointer acceleration, and the first Omarchy UI. This fork adds the LogiCenter identity, a themed sidebar, languages, model presets, and the expanded action set.
 
-```sh
-omarchy-shell shell rescanPlugins
-omarchy restart shell
-```
+Thank you, Zach. 🙏
+
+- Original project: <https://github.com/zachwilke/omarchy-mxcontrol>
+- Solaar: <https://github.com/pwr-Solaar/Solaar>
+- Omarchy: <https://omarchy.org/>
 
 ## License
 
-[GPL-2.0-or-later](LICENSE). Copyright © 2026 Zach Wilke.
-
-The Python helper imports Solaar’s `logitech_receiver` library, which is also GPL. See [Solaar](https://github.com/pwr-Solaar/Solaar).
+GPL-2.0-or-later. See [LICENSE](LICENSE). The original copyright notice and this fork's copyright are both preserved.
