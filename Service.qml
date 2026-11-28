@@ -8,6 +8,7 @@ Item {
   id: root
 
   property var settings: ({})
+  readonly property string language: String(setting("language", "en"))
 
   // Injected by the shell when this file is instantiated as the plugin's
   // shared service (manifest entryPoints.service). One instance then serves
@@ -44,6 +45,7 @@ Item {
   property var actions: []
   property var applications: []
   property var actionRuntime: ({})
+  property var actionOptions: ({ commands: [], launchers: [], menuRoutes: [] })
   property string selectedId: ""
 
   property string probedUid: ""
@@ -56,8 +58,8 @@ Item {
   // not be able to point FileView at the wrong file (or nowhere).
   readonly property string runtimeDir: {
     var dir = Quickshell.env("XDG_RUNTIME_DIR")
-    if (dir && dir !== "") return String(dir) + "/omarchy-mx"
-    return "/run/user/" + String(runtimeUid || "") + "/omarchy-mx"
+    if (dir && dir !== "") return String(dir) + "/logicenter"
+    return "/run/user/" + String(runtimeUid || "") + "/logicenter"
   }
   readonly property string statusPath: runtimeDir + "/status.json"
   readonly property string cmdPath: runtimeDir + "/cmd.json"
@@ -165,6 +167,7 @@ Item {
       var parsed = Model.parseStatus(raw)
       if (source === "file") lastStatusMs = Date.now()
       applyProgress(parsed)
+      if (parsed.actionOptions) actionOptions = parsed.actionOptions
       if (parsed.hasProfiles) profiles = parsed.profiles
       if (source === "file") {
         actions = parsed.actions || []

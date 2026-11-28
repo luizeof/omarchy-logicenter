@@ -4,6 +4,7 @@ import Quickshell
 import qs.Commons
 import qs.Ui
 import "Model.js" as Model
+import "I18n.js" as I18n
 
 Item {
   id: root
@@ -16,13 +17,14 @@ Item {
   property bool dropdownOpen: false
   property string section: "device"
   property bool showHardware: false
+  readonly property string lang: (mx && mx.language) ? String(mx.language) : "en"
   readonly property bool wideLayout: window.width >= Style.space(900)
   readonly property var navigation: [
-    { key: "device", label: Model.isKeyboard(device) ? "Keyboard" : "Point & scroll", detail: Model.isKeyboard(device) ? "Function keys and backlighting" : "Sensitivity and wheel behavior" },
-    { key: "buttons", label: Model.isKeyboard(device) ? "Keys & actions" : "Buttons & actions", detail: "Shortcuts for the way you work" },
-    { key: "hosts", label: "Easy Switch", detail: "Your paired computers" },
-    { key: "profiles", label: "Profiles", detail: "Save and restore device settings" },
-    { key: "advanced", label: "Advanced", detail: "Additional device controls" }
+    { key: "device", icon: "󰍽", label: I18n.t(lang, Model.isKeyboard(device) ? "nav.device.keyboard" : "nav.device.mouse"), detail: I18n.t(lang, Model.isKeyboard(device) ? "nav.device.keyboard.detail" : "nav.device.mouse.detail") },
+    { key: "buttons", icon: "󰓅", label: I18n.t(lang, Model.isKeyboard(device) ? "nav.buttons.keyboard" : "nav.buttons.mouse"), detail: I18n.t(lang, "nav.buttons.detail") },
+    { key: "hosts", icon: "󰒍", label: I18n.t(lang, "nav.hosts"), detail: I18n.t(lang, "nav.hosts.detail") },
+    { key: "profiles", icon: "󰉉", label: I18n.t(lang, "nav.profiles"), detail: I18n.t(lang, "nav.profiles.detail") },
+    { key: "advanced", icon: "󰒓", label: I18n.t(lang, "nav.advanced"), detail: I18n.t(lang, "nav.advanced.detail") }
   ]
   readonly property var currentPage: navigation.filter(function(n) { return n.key === root.section })[0]
   onSectionChanged: flick.contentY = 0
@@ -30,9 +32,9 @@ Item {
   function resolveService() {
     if (service || !shell) return
     if (typeof shell.ensureService === "function")
-      service = shell.ensureService("io.github.zachwilke.mx") || null
+      service = shell.ensureService("io.github.luizeof.logicenter") || null
     if (!service && typeof shell.serviceFor === "function")
-      service = shell.serviceFor("io.github.zachwilke.mx")
+      service = shell.serviceFor("io.github.luizeof.logicenter")
   }
 
   function open(payloadJson) {
@@ -45,8 +47,10 @@ Item {
       if (typeof mx.refreshApplications === "function") mx.refreshApplications()
       if (payloadJson) {
         try {
-          var parsed = JSON.parse(String(payloadJson))
+          var parsed = typeof payloadJson === "string" ? JSON.parse(payloadJson) : payloadJson
           if (parsed && parsed.device) mx.selectDevice(parsed.device)
+          if (parsed && parsed.section && navigation.some(function(page) { return page.key === parsed.section }))
+            section = parsed.section
         } catch (e) { /* ignore */ }
       }
     }
@@ -60,8 +64,17 @@ Item {
   }
 
   function requestClose() {
-    if (shell && typeof shell.hide === "function") shell.hide("io.github.zachwilke.mx")
+    if (shell && typeof shell.hide === "function") shell.hide("io.github.luizeof.logicenter")
     else window.visible = false
+  }
+
+  function setLanguage(code) {
+    var entry = { id: "io.github.luizeof.logicenter" }
+    var current = (mx && mx.settings) ? mx.settings : ({})
+    for (var key in current) if (key !== "id") entry[key] = current[key]
+    entry.language = String(code || "en")
+    if (shell && typeof shell.updateEntryInline === "function")
+      shell.updateEntryInline("io.github.luizeof.logicenter", entry)
   }
 
   readonly property color foreground: Color.foreground
@@ -182,7 +195,7 @@ Item {
 
   FloatingWindow {
     id: window
-    title: "MX Control"
+    title: "LogiCenter"
     color: root.background
     implicitWidth: 1100
     implicitHeight: 820
@@ -191,7 +204,7 @@ Item {
 
     onVisibleChanged: {
       if (!visible && !root.closingFromHost && root.shell && typeof root.shell.hide === "function")
-        root.shell.hide("io.github.zachwilke.mx")
+        root.shell.hide("io.github.luizeof.logicenter")
     }
 
     FocusScope {
@@ -209,6 +222,10 @@ Item {
             event.accepted = true
           } else if (event.key === Qt.Key_R && (event.modifiers & Qt.ControlModifier)) {
             mx.refresh(true)
+            event.accepted = true
+          } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_5 && (event.modifiers & Qt.ControlModifier)) {
+            var index = event.key - Qt.Key_1
+            if (index < root.navigation.length) root.section = root.navigation[index].key
             event.accepted = true
           }
         }
@@ -229,8 +246,8 @@ Item {
             spacing: Style.space(28)
             Column {
               spacing: Style.space(6)
-              Text { text: "MX Control"; color: root.foreground; font.family: root.fontFamily; font.pixelSize: Style.font.subtitle; font.bold: true }
-              Text { text: "Your devices. Your way."; color: root.dim; font.family: root.fontFamily; font.pixelSize: Style.font.caption }
+              Text { text: I18n.t(root.lang, "app.name"); color: root.foreground; font.family: root.fontFamily; font.pixelSize: Style.font.subtitle; font.bold: true }
+              Text { text: I18n.t(root.lang, "app.tagline"); color: root.dim; font.family: root.fontFamily; font.pixelSize: Style.font.caption }
             }
             Column {
               width: parent.width
@@ -241,6 +258,7 @@ Item {
                   required property var modelData
                   width: parent.width
                   text: modelData.label
+                  iconText: modelData.icon
                   leftAlign: true
                   verticalPadding: Style.space(12)
                   selected: root.section === modelData.key
@@ -249,6 +267,38 @@ Item {
                   onClicked: root.section = modelData.key
                 }
               }
+            }
+            Rectangle { width: parent.width; height: 1; color: Qt.alpha(root.foreground, 0.08) }
+            Dropdown {
+              width: parent.width
+              label: I18n.t(root.lang, "common.language")
+              value: root.lang
+              options: I18n.languages()
+              onChanged: function(value) { root.setLanguage(value) }
+            }
+            Text {
+              width: parent.width
+              text: I18n.t(root.lang, "common.credits")
+              color: root.dim
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.caption
+              wrapMode: Text.WordWrap
+              MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Qt.openUrlExternally("https://github.com/zachwilke/omarchy-mxcontrol")
+              }
+            }
+            Button {
+              width: parent.width
+              text: I18n.t(root.lang, "common.close")
+              iconText: "󰅖"
+              leftAlign: true
+              verticalPadding: Style.space(12)
+              bordered: true
+              focusable: true
+              tooltipText: I18n.t(root.lang, "common.close") + " " + I18n.t(root.lang, "app.name")
+              onClicked: root.requestClose()
             }
           }
         }
@@ -269,14 +319,14 @@ Item {
               width: parent.width - refreshButton.width - parent.spacing
               spacing: Style.space(4)
               Text {
-                text: "DEVICE SETTINGS"
+                text: I18n.t(root.lang, "settings.eyebrow")
                 color: root.dim
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.caption
               }
               Text {
                 width: parent.width
-                text: device ? root.hidName(device, "Logitech device") : "Your Logitech devices"
+                text: device ? root.hidName(device, "Logitech device") : I18n.t(root.lang, "settings.noDevice")
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: root.foreground
@@ -286,7 +336,7 @@ Item {
               }
               Text {
                 width: parent.width
-                text: device ? [Model.connectionLabel(device), Model.batteryLabel(device)].filter(function(v) { return !!v }).join("  ·  ") : "Connect a mouse or keyboard to get started."
+                text: device ? [Model.connectionLabel(device), Model.batteryLabel(device)].filter(function(v) { return !!v }).join("  ·  ") : I18n.t(root.lang, "settings.noDeviceHint")
                 textFormat: Text.PlainText
                 color: mx.batteryLow ? root.urgent : root.dim
                 font.family: root.fontFamily
@@ -296,7 +346,7 @@ Item {
             }
             Button {
               id: refreshButton
-              text: "Refresh"
+              text: I18n.t(root.lang, "common.refresh")
               bordered: true
               focusable: true
               anchors.verticalCenter: parent.verticalCenter
@@ -323,11 +373,20 @@ Item {
               Button {
                 required property var modelData
                 text: modelData.label
+                iconText: modelData.icon
                 selected: root.section === modelData.key
                 bordered: selected
                 focusable: true
                 onClicked: root.section = modelData.key
               }
+            }
+            Button {
+              text: I18n.t(root.lang, "common.close")
+              iconText: "󰅖"
+              bordered: true
+              focusable: true
+              tooltipText: I18n.t(root.lang, "common.close") + " " + I18n.t(root.lang, "app.name")
+              onClicked: root.requestClose()
             }
           }
         }
@@ -578,6 +637,7 @@ Item {
                 service: root.mx
                 device: root.device
                 controls: root.assignmentControls
+                lang: root.lang
               }
             }
             Button {
