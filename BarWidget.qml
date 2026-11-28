@@ -7,7 +7,7 @@ import "Model.js" as Model
 
 BarWidget {
   id: root
-  moduleName: "io.github.zachwilke.mx"
+  moduleName: "io.github.luizeof.logicenter"
 
   readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
   readonly property bool popoutSwitchClosing: panelLoader.item ? panelLoader.item.popoutSwitchClosing === true : false
@@ -36,6 +36,17 @@ BarWidget {
 
   function refresh() {
     mx.refresh(true)
+  }
+
+  function openSettings() {
+    var payload = {}
+    if (mx && mx.selectedDevice && mx.selectedDevice.id) payload.device = String(mx.selectedDevice.id)
+    if (panelLoader.item && typeof panelLoader.item.close === "function") panelLoader.item.close()
+    if (bar && bar.shell && typeof bar.shell.summon === "function") {
+      bar.shell.summon(root.moduleName, JSON.stringify(payload))
+    } else {
+      Quickshell.execDetached(["omarchy-shell", "shell", "summon", root.moduleName, JSON.stringify(payload)])
+    }
   }
 
   // One IpcHandler per plugin id. A bar surface exists per monitor; the
@@ -121,7 +132,7 @@ BarWidget {
 
   IpcHandler {
     enabled: root.ipcOwner
-    target: "io.github.zachwilke.mx"
+    target: "io.github.luizeof.logicenter"
 
     function refresh(): void { root.broadcast("refresh") }
     function open(): void { root.open() }
@@ -136,7 +147,7 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     tooltipText: {
-      if (!mx.hasDevice) return mx.installed ? "No MX device" : "MX Control — install Solaar"
+      if (!mx.hasDevice) return mx.installed ? "No MX device" : "LogiCenter — install Solaar"
       var name = Model.plainHidText(mx.selectedDevice && mx.selectedDevice.name ? mx.selectedDevice.name : "MX")
       var link = Model.connectionLabel(mx.selectedDevice)
       var battery = mx.batteryPercent >= 0 ? (" · " + mx.batteryPercent + "%") : ""
@@ -152,8 +163,16 @@ BarWidget {
       }
     }
     onPressed: function(buttonCode) {
-      if (buttonCode === Qt.RightButton) root.refresh()
-      else root.toggle()
+      if (buttonCode === Qt.RightButton) {
+        if (panelLoader.item && typeof panelLoader.item.openSettings === "function")
+          panelLoader.item.openSettings()
+        else
+          root.openSettings()
+      } else if (buttonCode === Qt.MiddleButton) {
+        root.refresh()
+      } else {
+        root.toggle()
+      }
     }
   }
 

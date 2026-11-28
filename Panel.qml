@@ -7,8 +7,8 @@ import "Model.js" as Model
 
 Panel {
   id: root
-  moduleName: "io.github.zachwilke.mx"
-  ipcTarget: "io.github.zachwilke.mx"
+  moduleName: "io.github.luizeof.logicenter"
+  ipcTarget: "io.github.luizeof.logicenter"
   manageIpc: false
 
   property var anchorItem: null
@@ -122,7 +122,7 @@ Panel {
     root.close()
     Qt.callLater(function() {
       if (root.bar && root.bar.shell && typeof root.bar.shell.summon === "function")
-        root.bar.shell.summon("io.github.zachwilke.mx", JSON.stringify(payload))
+        root.bar.shell.summon("io.github.luizeof.logicenter", JSON.stringify(payload))
     })
   }
 
@@ -284,7 +284,7 @@ Panel {
               id: hero
               width: parent.width
               // HID names are untrusted peripheral identity; never render as rich text.
-              title: device ? root.hidName(device, "MX Control") : "MX Control"
+              title: device ? root.hidName(device, "LogiCenter") : "LogiCenter"
               meta: root.canWrite ? root.heroPhraseText : root.heroMeta
               detail: device && Model.batteryLabel(device) ? Model.batteryLabel(device) : ""
               foreground: root.foreground
