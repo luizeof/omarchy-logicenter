@@ -1,7 +1,7 @@
 import QtQuick
 import qs.Commons
 
-// Compact MX Master silhouette: body, MagSpeed wheel, thumb scoop.
+// LogiCenter mark: an MX-style mouse over a keyboard deck.
 Item {
   id: root
 
@@ -16,9 +16,32 @@ Item {
   implicitWidth: iconSize
   implicitHeight: iconSize
 
-  readonly property real bodyW: iconSize * 0.62
-  readonly property real bodyH: iconSize * 0.86
+  readonly property real bodyW: iconSize * 0.50
+  readonly property real bodyH: iconSize * 0.70
 
+  // Keyboard deck
+  Rectangle {
+    id: keyboard
+    width: root.iconSize * 0.94
+    height: root.iconSize * 0.22
+    radius: height * 0.32
+    color: root.color
+    opacity: 0.72
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    anchors.bottomMargin: root.iconSize * 0.02
+  }
+
+  Rectangle {
+    width: keyboard.width * 0.60
+    height: keyboard.height * 0.22
+    radius: height / 2
+    color: root.cutoutColor
+    opacity: 0.9
+    anchors.centerIn: keyboard
+  }
+
+  // Mouse body
   Rectangle {
     id: body
     width: root.bodyW
@@ -28,39 +51,42 @@ Item {
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.verticalCenter: parent.verticalCenter
     anchors.horizontalCenterOffset: root.iconSize * 0.04
+    anchors.verticalCenterOffset: -root.iconSize * 0.09
   }
 
+  // Scroll wheel
   Rectangle {
-    width: body.width * 0.16
-    height: body.height * 0.28
+    width: body.width * 0.18
+    height: body.height * 0.26
     radius: width / 2
     color: root.cutoutColor
     opacity: 0.92
     anchors.horizontalCenter: body.horizontalCenter
     anchors.top: body.top
-    anchors.topMargin: body.height * 0.16
+    anchors.topMargin: body.height * 0.15
   }
 
+  // Thumb scoop
   Rectangle {
-    width: body.width * 0.34
-    height: body.height * 0.42
+    width: body.width * 0.30
+    height: body.height * 0.36
     radius: width * 0.5
     color: root.color
     opacity: 0.55
     anchors.right: body.left
-    anchors.rightMargin: -body.width * 0.18
+    anchors.rightMargin: -body.width * 0.14
     anchors.verticalCenter: body.verticalCenter
     anchors.verticalCenterOffset: body.height * 0.06
   }
 
   Rectangle {
     visible: root.lowBattery
-    width: Math.max(7, root.iconSize * 0.42)
+    width: Math.max(7, root.iconSize * 0.40)
     height: width
     radius: width / 2
     color: root.badgeColor
     anchors.right: parent.right
-    anchors.bottom: parent.bottom
+    anchors.top: parent.top
     border.width: Math.max(1, Style.normalBorderWidth)
     border.color: root.cutoutColor
 

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="LogiCenter">
+  <defs>
+    <linearGradient id="bg" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4F46E5"/>
+      <stop offset="0.55" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#C026D3"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="128" y1="64" x2="384" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="mark">
+      <rect width="512" height="512" fill="#000"/>
+      <rect x="84" y="348" width="344" height="88" rx="30" fill="#FFF"/>
+      <rect x="162" y="382" width="188" height="20" rx="10" fill="#000"/>
+      <rect x="286" y="78" width="138" height="204" rx="62" fill="#FFF"/>
+      <rect x="342" y="112" width="24" height="56" rx="12" fill="#000"/>
+      <rect x="248" y="146" width="60" height="82" rx="30" fill="#FFF" opacity="0.55"/>
+    </mask>
+  </defs>
+  <rect x="12" y="12" width="488" height="488" rx="116" fill="url(#bg)"/>
+  <rect x="12" y="12" width="488" height="488" rx="116" fill="url(#shine)"/>
+  <rect x="12" y="12" width="488" height="488" rx="116" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="3"/>
+  <rect width="512" height="512" fill="#FFF" mask="url(#mark)"/>
+</svg>
