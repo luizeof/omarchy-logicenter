@@ -57,6 +57,21 @@ On MX Master 3/3S/4:
 | Actions Ring / haptic (MX 4) | Yes | Control `416`; click plus gestures |
 | Thumb wheel | No | A scroll axis, not a button; invert and HID++ mode are configurable |
 
+## Security and Omarchy plugin rules
+
+Omarchy plugins run as unsandboxed code inside the long-lived `omarchy-shell` process, with the permissions of your user account. Only add repositories you trust, and read the code before enabling.
+
+LogiCenter follows the Omarchy third-party plugin contract:
+
+- `schemaVersion: 1` manifest with `id`, `name`, `version`, `kinds`, and `entryPoints`
+- Public GPL-2.0-or-later source and a README
+- `omarchy plugin validate .` passes
+- No symlinks, no install hooks, no writes to `/usr/share/omarchy`
+- No automatic sudo; the optional Solaar install and udev reload are user-initiated
+- Fixed command/launcher whitelists; arbitrary shell execution is not exposed
+
+See [SECURITY.md](SECURITY.md) for reporting and the [Omarchy shell plugin manual](https://omarchy.org/manual/shell-plugins/) for the host contract.
+
 ## Install
 
 ### 1. Install the plugin
