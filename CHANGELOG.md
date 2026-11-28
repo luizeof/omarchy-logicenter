@@ -5,6 +5,19 @@ All notable changes to LogiCenter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-11-28
+
+### Added
+
+- [`SECURITY.md`](SECURITY.md) with private vulnerability reporting and the
+  security model.
+
+### Changed
+
+- The README documents the Omarchy third-party plugin contract: unsandboxed
+  execution, manifest validation, no symlinks or install hooks, no writes under
+  `/usr/share/omarchy`, and fixed action whitelists.
+
 ## [0.1.0] - 2026-11-28
 
 First public release. LogiCenter starts as a fork of
