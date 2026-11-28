@@ -7,7 +7,7 @@
 # the Free Software Foundation; either version 2 of the License, or
 # (at your option) any later version.
 
-"""JSON CLI for Omarchy MX Control. Talks to Logitech HID++ devices via Solaar."""
+"""JSON CLI for Omarchy LogiCenter. Talks to Logitech HID++ devices via Solaar."""
 
 from __future__ import annotations
 
@@ -840,8 +840,8 @@ def load_settings(mods, dev, live: bool = False, on_setting=None) -> list[dict]:
 
 def runtime_path(xdg_runtime_dir: str | None, uid: int) -> str:
     if xdg_runtime_dir:
-        return f"{xdg_runtime_dir}/omarchy-mx"
-    return f"/run/user/{uid}/omarchy-mx"
+        return f"{xdg_runtime_dir}/logicenter"
+    return f"/run/user/{uid}/logicenter"
 
 
 def ensure_private_dir(path: Path) -> Path:
@@ -1195,20 +1195,22 @@ def apply_setting(setting, key, value):
 
 
 def discover_payload() -> dict:
+    from mxactions import action_options
     hid_devices, adapters = scan_hidraw_with_battery()
     installed = solaar_available()
     visible = hid_devices + adapters
     return {
         "ok": True,
         "installed": installed,
-        "hasActions": (Path(os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")) / "omarchy-mx" / "actions.json").is_file(),
+        "hasActions": (Path(os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")) / "logicenter" / "actions.json").is_file(),
         # A saved acceleration override needs the helper running to apply it.
-        "hasPointer": (Path(os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")) / "omarchy-mx" / "pointer.json").is_file(),
+        "hasPointer": (Path(os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")) / "logicenter" / "pointer.json").is_file(),
         "accessible": any(item.get("accessible") for item in visible) or not visible,
         "message": "" if installed else "Solaar is not installed. Install it with `omarchy pkg add solaar`, then reconnect the device.",
         "importError": "" if installed else "logitech_receiver not found",
         "devices": hid_devices,
         "adapters": adapters,
+        "actionOptions": action_options(),
         "serving": False,
     }
 
@@ -1234,6 +1236,7 @@ def progress_payload(done: int, total: int, label: str = "", phase: str = "hidpp
 
 
 def status_from_described(described, hid_devices, adapters, permission_error, last_error: str = "") -> dict:
+    from mxactions import action_options
     devices = merge_discovery(described, hid_devices)
     accessible = any(item.get("accessible") for item in devices + adapters) or bool(described)
     message = ""
@@ -1254,6 +1257,7 @@ def status_from_described(described, hid_devices, adapters, permission_error, la
         "permissionError": permission_error,
         "devices": devices,
         "adapters": adapters,
+        "actionOptions": action_options(),
         "serving": True,
         "lastError": plain_hid_text(last_error),
         "progress": progress_payload(len(described), len(described), "", "idle"),
@@ -1423,7 +1427,7 @@ PROFILE_MAX_BYTES = 262144
 
 def profiles_dir() -> Path:
     base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
-    return ensure_private_dir(Path(base) / "omarchy-mx")
+    return ensure_private_dir(Path(base) / "logicenter")
 
 
 def profiles_file() -> Path:
@@ -2007,7 +2011,20 @@ def serve_command() -> int:
     opened, permission_error = open_devices(mods)
     from mxactions import ActionRuntime
     from mxpointer import PointerRuntime
-    actions = ActionRuntime(mods["base"], device_id)
+    actions = None
+    def online_for_actions(dev):
+        # The cached `online` flag is not updated when a sleeping device
+        # wakes. Ping only devices that actually have a saved binding, so an
+        # idle device never wakes just for the heartbeat.
+        if getattr(dev, "online", False):
+            return True
+        if actions is None:
+            return False
+        did = device_id(dev)
+        if not any(row.get("device") == did for row in actions.bindings):
+            return False
+        return device_is_online(dev)
+    actions = ActionRuntime(mods["base"], device_id, online=online_for_actions)
     pointer = PointerRuntime()
     last_error = ""
     try:

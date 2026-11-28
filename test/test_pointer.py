@@ -295,7 +295,7 @@ class EventSocketTests(unittest.TestCase):
 
 class StoreAndProfileTests(unittest.TestCase):
     def setUp(self):
-        self.config = tempfile.mkdtemp(prefix="omarchy-mx-cfg-")
+        self.config = tempfile.mkdtemp(prefix="logicenter-cfg-")
         self.old_config = os.environ.get("XDG_CONFIG_HOME")
         os.environ["XDG_CONFIG_HOME"] = self.config
 
