@@ -7,9 +7,9 @@ native.
 ## Next
 
 - **Logitech Litra lights** — power, brightness, and color temperature for
-  Litra Glow / Beam / Beam LX. Litra is a separate USB HID protocol, so it will
-  live in its own provider next to the HID++ device service. Hardware is needed
-  to validate it; open an issue with your model and `lsusb` output.
+  Litra Glow / Beam / Beam LX. Shipped in 0.2.0 with a built-in USB HID driver;
+  real-hardware validation is still welcome. Open an issue with your model
+  and `lsusb` output if something does not match.
 - **Grouped device sections** — the device picker already groups mice,
   keyboards, and other devices. The next step is a dedicated **Lights** group
   and cards for each light.

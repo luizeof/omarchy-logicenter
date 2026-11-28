@@ -20,13 +20,17 @@ Logitech's desktop software does not exist on Linux. Solaar exposes the HID++ pr
 - **Actions, not just settings** — open the Omarchy menu, run built-in commands, launch apps, send shortcuts, or chain a mixed sequence.
 - **Truly local** — profiles, actions, and pointer preferences stay on your computer. No account, no cloud, no telemetry.
 
-See [ROADMAP.md](ROADMAP.md) for Litra light support, new device profiles, and translation plans. Release notes live in [CHANGELOG.md](CHANGELOG.md).
+See [ROADMAP.md](ROADMAP.md) for new device profiles, more translations, and migration notes. Release notes live in [CHANGELOG.md](CHANGELOG.md).
 
 ## Screenshots
 
-| Settings window | Language, credits, and Close |
+| Cursor & wheel | Lights |
 | --- | --- |
-| ![Settings window](docs/settings-point-scroll.png) | ![Sidebar](docs/settings-sidebar.png) |
+| ![Settings window](docs/settings-point-scroll.png) | ![Lights](docs/settings-lights.png) |
+
+| Setup | Language, credits, and Close |
+| --- | --- |
+| ![Setup](docs/settings-setup.png) | ![Sidebar](docs/settings-sidebar.png) |
 
 ## Supported devices
 
@@ -39,9 +43,23 @@ LogiCenter asks each device which HID++ controls it exposes. It is not limited t
 | **MX Mechanical** | MX Mechanical, MX Mechanical Mini | Battery, backlight, key actions, profiles |
 | **Craft** | Craft Advanced Keyboard | Battery, backlight, crown/key settings as reported |
 | **Future MX devices** | — | Dynamic discovery; add labels and presets in `Model.js` when a new control appears |
-| **Logitech Litra lights** | Glow, Beam, Beam LX | Planned; needs hardware validation. See the roadmap. |
+| **Logitech Litra lights** | Glow, Beam, Beam LX | Power, brightness, and color temperature through the built-in USB HID driver |
 
 **MX Master 4 note:** the new haptic / Actions Ring button is exposed as control `416` and is labeled **Actions Ring (Haptic)**. Assign it the Omarchy menu, a built-in command, an app, or a sequence.
+
+### Logitech Litra lights
+
+Litra Glow, Beam, and Beam LX use a separate USB HID protocol, so they are not discovered through Solaar. LogiCenter speaks that protocol directly — there is no external `litra` CLI or binary to install.
+
+`/dev/hidraw*` is root-only by default. Open **Settings → Setup** (or **Lights**) and click **Enable Litra access**, or install the bundled [`99-logicenter-litra.rules`](99-logicenter-litra.rules) manually:
+
+```sh
+sudo install -Dm644 99-logicenter-litra.rules /etc/udev/rules.d/99-logicenter-litra.rules
+sudo usermod -aG video "$USER"
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
+Reconnect the light and log out/in if you were added to the video group. Then open **Settings → Lights**: LogiCenter lists connected Litra devices and exposes power, brightness, and temperature. The page explains what is missing when access is denied.
 
 ### What is and is not a button
 

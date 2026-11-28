@@ -5,6 +5,30 @@ All notable changes to LogiCenter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-11-28
+
+### Added
+
+- **Logitech Litra Glow / Beam / Beam LX** support through a built-in USB HID
+  driver modeled on the open-source litra-rs protocol. No external CLI or
+  binary is required. The new **Lights** page lists connected lights and
+  controls power, brightness, and color temperature.
+- **`lights.py`** internal driver with JSON output, hidraw discovery, report
+  generation, and validated power/brightness/temperature commands. The helper
+  is stdlib-only and tests use fake hidraw handles.
+- **Lights navigation** with English, Portuguese (Brazil), and Spanish strings.
+- Missing-permission states with an **Enable Litra access** button that installs
+  the bundled `99-logicenter-litra.rules`.
+- A new **Setup** page that manages Solaar (install, udev reload, rescan) and
+  Litra access from one place.
+- Hardware note in the README for the bundled udev rules and `video` group.
+
+### Changed
+
+- Manifest version is now `0.2.0`; the Litra driver is included in the plugin
+  and the optional external `litra` CLI dependency is gone.
+- The roadmap now treats Litra as implemented pending real-hardware validation.
+
 ## [0.1.1] - 2026-11-28
 
 ### Added
@@ -87,7 +111,6 @@ with a new identity, UI, languages, and an expanded action set.
 
 ### Planned
 
-- Logitech Litra light controls (power, brightness, color temperature).
 - More MX device profiles as hardware becomes available.
 - Additional translations and a translation contribution guide.
 - Optional per-device profiles imported from MX Control.
