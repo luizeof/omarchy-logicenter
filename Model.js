@@ -1208,6 +1208,23 @@ var KEYBOARD_PRESETS = {
   ]
 }
 
+function deviceGroups(devices) {
+  var list = Array.isArray(devices) ? devices : []
+  var mice = [], keyboards = [], other = []
+  for (var i = 0; i < list.length; i++) {
+    var device = list[i]
+    if (!device) continue
+    if (isMouse(device)) mice.push(device)
+    else if (isKeyboard(device)) keyboards.push(device)
+    else other.push(device)
+  }
+  var groups = []
+  if (mice.length) groups.push({ key: "mice", devices: mice })
+  if (keyboards.length) groups.push({ key: "keyboards", devices: keyboards })
+  if (other.length) groups.push({ key: "other", devices: other })
+  return groups
+}
+
 function controlLabel(device, control) {
   var id = String(control && control.key !== undefined ? control.key : control)
   var name = device && (device.name || device.codename) ? String(device.name || device.codename) : ""
@@ -1321,6 +1338,7 @@ if (typeof module !== "undefined") {
     stepsText: stepsText,
     actionSummary: actionSummary,
     controlLabel: controlLabel,
+    deviceGroups: deviceGroups,
     controlPresets: controlPresets,
     divertLayout: divertLayout,
     bindKeyLayout: bindKeyLayout,

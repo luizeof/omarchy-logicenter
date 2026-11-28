@@ -27,6 +27,9 @@ Item {
     { key: "advanced", icon: "󰒓", label: I18n.t(lang, "nav.advanced"), detail: I18n.t(lang, "nav.advanced.detail") }
   ]
   readonly property var currentPage: navigation.filter(function(n) { return n.key === root.section })[0]
+  readonly property var deviceGroups: Model.deviceGroups(mx ? mx.displayDevices : []).map(function(group) {
+    return { key: group.key, label: I18n.t(lang, "devices." + group.key), devices: group.devices }
+  })
   onSectionChanged: flick.contentY = 0
 
   function resolveService() {
@@ -354,14 +357,32 @@ Item {
             }
           }
 
-          Dropdown {
+          Column {
             visible: mx.displayDevices.length > 1
             width: parent.width
-            showLabel: false
-            value: device ? String(device.id) : ""
-            options: mx.displayDevices.filter(function(d) { return !!d }).map(function(d) { return { value: String(d.id), label: root.hidName(d, "Device") } })
-            onChanged: function(value) { mx.selectDevice(value) }
-            onPopupOpenChanged: root.dropdownOpen = popupOpen
+            spacing: Style.space(8)
+            Repeater {
+              model: root.deviceGroups
+              Column {
+                required property var modelData
+                width: parent.width
+                spacing: Style.space(4)
+                Text {
+                  text: modelData.label
+                  color: root.dim
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.caption
+                }
+                Dropdown {
+                  width: parent.width
+                  showLabel: false
+                  value: device ? String(device.id) : ""
+                  options: modelData.devices.map(function(d) { return { value: String(d.id), label: root.hidName(d, "Device") } })
+                  onChanged: function(value) { mx.selectDevice(value) }
+                  onPopupOpenChanged: root.dropdownOpen = popupOpen
+                }
+              }
+            }
           }
 
           Flow {

@@ -4,6 +4,7 @@ import Quickshell
 import qs.Commons
 import qs.Ui
 import "Model.js" as Model
+import "I18n.js" as I18n
 
 Panel {
   id: root
@@ -23,6 +24,7 @@ Panel {
   readonly property color dim: Qt.darker(foreground, 1.55)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property var device: mx ? mx.selectedDevice : null
+  readonly property string lang: (mx && mx.language) ? String(mx.language) : "en"
   readonly property bool canWrite: !!(mx && mx.hidppReady)
   readonly property var dpiSetting: Model.settingByNames(device, ["dpi", "dpi-extended", "dpi_extended"])
   readonly property var pointerSetting: Model.settingByNames(device, ["pointer_speed", "pointer-speed"])
@@ -409,7 +411,7 @@ Panel {
                 Button {
                   required property var modelData
                   required property int index
-                  text: root.hidName(modelData, "Device") + (modelData.connection ? (" · " + Model.connectionLabel(modelData)) : "")
+                  text: (Model.isMouse(modelData) ? (I18n.t(root.lang, "devices.mouse") + " · ") : (Model.isKeyboard(modelData) ? (I18n.t(root.lang, "devices.keyboard") + " · ") : "")) + root.hidName(modelData, "Device") + (modelData.connection ? (" · " + Model.connectionLabel(modelData)) : "")
                   bordered: true
                   selected: device && String(device.id) === String(modelData.id)
                   hasCursor: root.cursorActive && root.focusSection === "devices" && root.cursorIndex === index

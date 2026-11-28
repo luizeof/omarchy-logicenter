@@ -62,6 +62,14 @@ assert.equal(I18n.t('pt-BR', 'common.close'), 'Sair')
 assert.equal(I18n.t('es', 'nav.profiles'), 'Perfiles')
 assert.equal(I18n.t('xx', 'common.close'), 'Close')
 assert.equal(I18n.languages().length, 3)
+const grouped = Model.deviceGroups([
+  { name: 'MX Master 4', kind: 'mouse' },
+  { name: 'MX Keys S', kind: 'keyboard' },
+  { name: 'MX Master 3S', kind: 'mouse' }
+])
+assert.deepEqual(grouped.map(g => g.key), ['mice', 'keyboards'])
+assert.equal(grouped[0].devices.length, 2)
+assert.equal(grouped[1].devices[0].name, 'MX Keys S')
 const parsedOptions = Model.parseStatus(JSON.stringify({
   ok: true, devices: [], actionOptions: { commands: [{ value: 'x', label: 'X' }], launchers: [], menuRoutes: ['root'] }
 }))
