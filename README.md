@@ -1,3 +1,5 @@
+<img src="icons/logicenter.svg" width="88" alt="LogiCenter">
+
 # LogiCenter
 
 **A beautiful, keyboard-first control center for Logitech MX mice and keyboards on [Omarchy](https://omarchy.org/).**
@@ -18,15 +20,13 @@ Logitech's desktop software does not exist on Linux. Solaar exposes the HID++ pr
 - **Actions, not just settings** — open the Omarchy menu, run built-in commands, launch apps, send shortcuts, or chain a mixed sequence.
 - **Truly local** — profiles, actions, and pointer preferences stay on your computer. No account, no cloud, no telemetry.
 
+See [ROADMAP.md](ROADMAP.md) for Litra light support, new device profiles, and translation plans. Release notes live in [CHANGELOG.md](CHANGELOG.md).
+
 ## Screenshots
 
-| Point & scroll | Buttons & actions |
+| Settings window | Language, credits, and Close |
 | --- | --- |
-| ![Point & scroll](docs/settings-point-scroll.png) | ![Buttons and actions](docs/settings-actions.png) |
-
-| Language and credits | Compact layout |
-| --- | --- |
-| ![Language selector](docs/settings-language.png) | ![Compact layout](docs/settings-compact.png) |
+| ![Settings window](docs/settings-point-scroll.png) | ![Sidebar](docs/settings-sidebar.png) |
 
 ## Supported devices
 
@@ -39,6 +39,7 @@ LogiCenter asks each device which HID++ controls it exposes. It is not limited t
 | **MX Mechanical** | MX Mechanical, MX Mechanical Mini | Battery, backlight, key actions, profiles |
 | **Craft** | Craft Advanced Keyboard | Battery, backlight, crown/key settings as reported |
 | **Future MX devices** | — | Dynamic discovery; add labels and presets in `Model.js` when a new control appears |
+| **Logitech Litra lights** | Glow, Beam, Beam LX | Planned; needs hardware validation. See the roadmap. |
 
 **MX Master 4 note:** the new haptic / Actions Ring button is exposed as control `416` and is labeled **Actions Ring (Haptic)**. Assign it the Omarchy menu, a built-in command, an app, or a sequence.
 
@@ -100,7 +101,12 @@ Add a keybinding in `~/.config/hypr/bindings.lua`:
 o.bind("SUPER + CTRL + M", "LogiCenter", "omarchy-shell shell summon io.github.luizeof.logicenter '{}'")
 ```
 
-Add a desktop entry at `~/.local/share/applications/logicenter.desktop`:
+Install the app icon, then add a desktop entry at `~/.local/share/applications/logicenter.desktop`:
+
+```sh
+mkdir -p ~/.local/share/icons/hicolor/scalable/apps
+cp icons/logicenter.svg ~/.local/share/icons/hicolor/scalable/apps/
+```
 
 ```ini
 [Desktop Entry]
@@ -252,6 +258,7 @@ LogiCenter is a fork of [**MX Control**](https://github.com/zachwilke/omarchy-mx
 Thank you, Zach. 🙏
 
 - Original project: <https://github.com/zachwilke/omarchy-mxcontrol>
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Solaar: <https://github.com/pwr-Solaar/Solaar>
 - Omarchy: <https://omarchy.org/>
 

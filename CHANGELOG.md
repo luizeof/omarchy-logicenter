@@ -1,0 +1,80 @@
+# Changelog
+
+All notable changes to LogiCenter are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project follows [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-11-28
+
+First public release. LogiCenter starts as a fork of
+[MX Control](https://github.com/zachwilke/omarchy-mxcontrol) by Zach Wilke,
+with a new identity, UI, languages, and an expanded action set.
+
+### Added
+
+- **LogiCenter identity** — new name, manifest, plugin id
+  (`io.github.luizeof.logicenter`), app icon, configuration namespace
+  (`~/.config/logicenter`), and runtime namespace (`$XDG_RUNTIME_DIR/logicenter`).
+- **New bar mark and app icon** — an MX-style mouse over a keyboard deck, with
+  SVG and 256/512 PNG exports.
+- **Settings sidebar redesign** — icons per section, active accent, language
+  selector, upstream credit, and an explicit **Close** button.
+- **Languages** — English, Português (Brasil), and Español for the application
+  chrome, stored in the bar entry settings.
+- **Keyboard navigation** — `Ctrl+1` … `Ctrl+5` jump between sections,
+  `Tab`/`Shift+Tab` move through controls, `Escape` closes, `Ctrl+R` refreshes.
+- **Grouped device picker** — devices are grouped as **Mice**, **Keyboards**, and
+  **Other devices**, and the bar popover labels each entry by type.
+- **Action modes** — shortcut/sequence, directional gestures, Omarchy menu,
+  built-in Omarchy command, app launcher, and mixed action sequence.
+- **Omarchy menu control** — toggle/summon/close, with `root`, `system`, `theme`,
+  `keybindings`, `region`, `about`, or a custom submenu route.
+- **Built-in commands** — night light, idle, bar, full-screen desktop,
+  animations, do not disturb, screensaver, suspend, theme sync, screenshots,
+  OCR, QR, screen recording, clipboard, emoji, keybindings, lock, logout,
+  reboot, shutdown.
+- **Launchers** — browser, terminal, files, editor, Spotify, Signal, 1Password,
+  Discord community, manual, system info, screensaver, and `http(s)` web apps.
+- **Model profiles** — labels and presets for MX Master 3/3S/4, MX Keys,
+  MX Keys S, MX Keys Mini, MX Mechanical, and Craft. The MX Master 4 Actions
+  Ring button (control `416`) is labeled and ready for a menu, command, or app.
+- **Keyboard presets** — emoji, screenshot/OCR, do-not-disturb, and lock for
+  keyboard controls such as emoji, capture, and mic-mute keys.
+- **Right-click opens settings** — left click keeps the summary popover,
+  middle click refreshes.
+- **Shortcut and app entry documentation** — a Hyprland binding and desktop
+  entry for launching the settings window.
+- **Tests** — 118 Python tests and the JavaScript model checks, including MX
+  Master 3/3S/4 labels, presets, keyboard presets, translations, and grouped
+  devices.
+
+### Changed
+
+- Runtime and configuration paths now use the LogiCenter namespace. Existing
+  MX Control data is not migrated automatically.
+- The settings window floats at 1100×820 on Omarchy when a matching window
+  rule is present; the README includes the rule.
+
+### Fixed
+
+- Re-arm saved actions when a device's cached Solaar `online` flag is stale,
+  instead of dropping the session until the next reconnect.
+- Menu, command, and launcher actions no longer require a focused application
+  window.
+
+### Credits
+
+- Upstream project: [MX Control](https://github.com/zachwilke/omarchy-mxcontrol)
+  by [Zach Wilke](https://github.com/zachwilke).
+- HID++ transport: [Solaar](https://github.com/pwr-Solaar/Solaar).
+- Shell host: [Omarchy](https://omarchy.org/).
+
+## [Unreleased]
+
+### Planned
+
+- Logitech Litra light controls (power, brightness, color temperature).
+- More MX device profiles as hardware becomes available.
+- Additional translations and a translation contribution guide.
+- Optional per-device profiles imported from MX Control.
