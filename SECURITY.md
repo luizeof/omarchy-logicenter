@@ -8,7 +8,7 @@ your user. It has the same filesystem and process access as your account.
 Please do not open a public issue for an undisclosed vulnerability. Use
 GitHub's private vulnerability reporting:
 
-https://github.com/luizeof/logicenter/security/advisories/new
+https://github.com/luizeof/omarchy-logicenter/security/advisories/new
 
 Include the affected version, steps to reproduce, impact, and any suggested
 fix. You will get an acknowledgement as soon as possible.

@@ -77,7 +77,7 @@ See [SECURITY.md](SECURITY.md) for reporting and the [Omarchy shell plugin manua
 ### 1. Install the plugin
 
 ```sh
-omarchy plugin add https://github.com/luizeof/logicenter.git
+omarchy plugin add https://github.com/luizeof/omarchy-logicenter.git
 omarchy plugin enable io.github.luizeof.logicenter
 ```
 

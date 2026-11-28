@@ -5,8 +5,8 @@
   "version": "0.1.1",
   "author": "Luiz Eduardo de Oliveira Fonseca",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/luizeof/logicenter",
-  "repository": "https://github.com/luizeof/logicenter.git",
+  "homepage": "https://github.com/luizeof/omarchy-logicenter",
+  "repository": "https://github.com/luizeof/omarchy-logicenter.git",
   "description": "A beautiful, keyboard-first control center for Logitech MX mice and keyboards on Omarchy.",
   "dependencies": {
     "required": [
