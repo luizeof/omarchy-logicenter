@@ -373,7 +373,7 @@ class UiContractTests(unittest.TestCase):
         self.assertIn("parsed.hasPointer", service)
         self.assertIn("function setPointerAcceleration", service)
         for text in (settings, panel):
-            self.assertIn("macOS-style acceleration", text)
+            self.assertIn("Momentum acceleration", text)
             self.assertIn("mx.setPointerAcceleration", text)
             self.assertIn("Model.pointerAccelHelp()", text)
         self.assertIn("function pointerMode", model)

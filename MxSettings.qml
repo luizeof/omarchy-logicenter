@@ -3,6 +3,7 @@ import QtQuick.Controls
 import Quickshell
 import qs.Commons
 import qs.Ui
+import Quickshell.Io
 import "Model.js" as Model
 import "I18n.js" as I18n
 
@@ -17,14 +18,26 @@ Item {
   property bool dropdownOpen: false
   property string section: "device"
   property bool showHardware: false
+  property var lights: []
+  property bool lightsBusy: false
+  property bool lightsAccess: true
+  property string lightsMessage: ""
+  property string lightsError: ""
+  readonly property string lightsHelper: {
+    var url = String(Qt.resolvedUrl("lights.py"))
+    if (url.indexOf("file://") === 0) url = decodeURIComponent(url.substring(7))
+    return url
+  }
   readonly property string lang: (mx && mx.language) ? String(mx.language) : "en"
   readonly property bool wideLayout: window.width >= Style.space(900)
   readonly property var navigation: [
     { key: "device", icon: "󰍽", label: I18n.t(lang, Model.isKeyboard(device) ? "nav.device.keyboard" : "nav.device.mouse"), detail: I18n.t(lang, Model.isKeyboard(device) ? "nav.device.keyboard.detail" : "nav.device.mouse.detail") },
     { key: "buttons", icon: "󰓅", label: I18n.t(lang, Model.isKeyboard(device) ? "nav.buttons.keyboard" : "nav.buttons.mouse"), detail: I18n.t(lang, "nav.buttons.detail") },
+    { key: "lights", icon: "󰛨", label: I18n.t(lang, "nav.lights"), detail: I18n.t(lang, "nav.lights.detail") },
     { key: "hosts", icon: "󰒍", label: I18n.t(lang, "nav.hosts"), detail: I18n.t(lang, "nav.hosts.detail") },
     { key: "profiles", icon: "󰉉", label: I18n.t(lang, "nav.profiles"), detail: I18n.t(lang, "nav.profiles.detail") },
-    { key: "advanced", icon: "󰒓", label: I18n.t(lang, "nav.advanced"), detail: I18n.t(lang, "nav.advanced.detail") }
+    { key: "advanced", icon: "󰦨", label: I18n.t(lang, "nav.advanced"), detail: I18n.t(lang, "nav.advanced.detail") },
+    { key: "setup", icon: "󰒓", label: I18n.t(lang, "nav.setup"), detail: I18n.t(lang, "nav.setup.detail") }
   ]
   readonly property var currentPage: navigation.filter(function(n) { return n.key === root.section })[0]
   readonly property var deviceGroups: Model.deviceGroups(mx ? mx.displayDevices : []).map(function(group) {
@@ -48,6 +61,7 @@ Item {
       mx.ensureDaemon()
       mx.refresh()
       if (typeof mx.refreshApplications === "function") mx.refreshApplications()
+      root.refreshLights()
       if (payloadJson) {
         try {
           var parsed = typeof payloadJson === "string" ? JSON.parse(payloadJson) : payloadJson
@@ -69,6 +83,49 @@ Item {
   function requestClose() {
     if (shell && typeof shell.hide === "function") shell.hide("io.github.luizeof.logicenter")
     else window.visible = false
+  }
+
+  function refreshLights() {
+    if (lightsList.running) return
+    lightsBusy = true
+    lightsError = ""
+    lightsList.running = true
+  }
+
+  function setLight(light, changes) {
+    if (!light || lightsSet.running) return
+    var args = ["set", "--id", String(light.id)]
+    if (changes.on !== undefined) args.push(changes.on ? "--on" : "--off")
+    if (changes.brightness !== undefined) args.push("--brightness-percent", String(Math.round(changes.brightness)))
+    if (changes.temperature !== undefined) args.push("--temperature", String(Math.round(changes.temperature)))
+    lightsSet.command = ["python3", root.lightsHelper].concat(args)
+    lightsSet.running = true
+    var next = []
+    for (var i = 0; i < lights.length; i++) {
+      var copy = Object.assign({}, lights[i])
+      if (String(copy.id) === String(light.id)) {
+        if (changes.on !== undefined) copy.on = changes.on
+        if (changes.brightness !== undefined) copy.brightness = Math.round((changes.brightness / 100) * Number(copy.maxBrightness || 0))
+        if (changes.temperature !== undefined) copy.temperature = Math.round(changes.temperature)
+      }
+      next.push(copy)
+    }
+    lights = next
+  }
+
+  function installLitraRules() {
+    var rules = root.lightsHelper.substring(0, root.lightsHelper.lastIndexOf("/")) + "/99-logicenter-litra.rules"
+    var script = [
+      "set -e",
+      "sudo install -Dm644 '" + rules + "' /etc/udev/rules.d/99-logicenter-litra.rules",
+      "sudo udevadm control --reload-rules",
+      "sudo udevadm trigger",
+      "sudo usermod -aG video \"$USER\" || true",
+      "echo 'Litra access enabled. Reconnect the light.'",
+      "echo 'If you were added to the video group, log out and back in.'",
+      "read -n 1 -s -r -p 'Press any key to close...'"
+    ].join("\n")
+    Quickshell.execDetached(["omarchy-launch-tui", "bash", "-lc", script])
   }
 
   function setLanguage(code) {
@@ -96,6 +153,46 @@ Item {
     readonly property int barSize: 26
   }
   property var bar: fakeBar
+
+  Process {
+    id: lightsList
+    command: ["python3", root.lightsHelper, "list"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        try {
+          var parsed = JSON.parse(text)
+          root.lights = Array.isArray(parsed.devices) ? parsed.devices : []
+          root.lightsAccess = parsed.accessible !== false
+          root.lightsMessage = String(parsed.message || "")
+          root.lightsError = parsed.ok === false ? String(parsed.error || parsed.message || "") : ""
+        } catch (e) {
+          root.lightsError = String(e)
+        }
+      }
+    }
+    onExited: root.lightsBusy = false
+  }
+
+  Process {
+    id: lightsSet
+    command: []
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        try {
+          var parsed = JSON.parse(text)
+          if (parsed && parsed.ok === false) root.lightsError = String(parsed.error || "Litra command failed")
+        } catch (e) {
+          root.lightsError = String(e)
+        }
+      }
+    }
+    onExited: {
+      if (!root.lightsError) root.refreshLights()
+      else root.lightsBusy = false
+    }
+  }
 
   // Fallback for shells without plugin services. Stays passive: it reads
   // status.json and starts the helper when the window actually opens.
@@ -226,7 +323,7 @@ Item {
           } else if (event.key === Qt.Key_R && (event.modifiers & Qt.ControlModifier)) {
             mx.refresh(true)
             event.accepted = true
-          } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_5 && (event.modifiers & Qt.ControlModifier)) {
+          } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9 && (event.modifiers & Qt.ControlModifier)) {
             var index = event.key - Qt.Key_1
             if (index < root.navigation.length) root.section = root.navigation[index].key
             event.accepted = true
@@ -483,11 +580,11 @@ Item {
             SectionCard {
               visible: root.section === "device" && ((!!dpiSetting || Model.isMouse(device)) && root.canWrite)
               width: parent.width
-              title: "Pointer"
+              title: "Cursor"
               SliderBlock {
                 visible: !!dpiSetting
                 width: parent.width
-                title: "Sensitivity"
+                title: "Pointer speed"
                 subtitle: dpiSetting ? (Math.round(Model.numericValue(dpiSetting, 0)) + " DPI") : ""
                 info: Model.helpForSetting(dpiSetting, "How far the pointer travels. 8K is 8000 DPI.")
                 setting: dpiSetting
@@ -506,7 +603,7 @@ Item {
               HintedToggle {
                 visible: Model.isMouse(device)
                 width: parent.width
-                label: "macOS-style acceleration"
+                label: "Momentum acceleration"
                 info: Model.pointerAccelHelp()
                 checked: mx.pointerAccelerated
                 onClicked: mx.setPointerAcceleration(mx.pointerAccelerated ? "system" : "mac")
@@ -526,7 +623,7 @@ Item {
             SectionCard {
               visible: root.section === "device" && (!!(smartSetting || smartThresholdSetting || invertSetting || hiresSetting) && root.canWrite)
               width: parent.width
-              title: "Scrolling"
+              title: "Wheel feel"
               HintedToggle {
                 visible: !!smartSetting
                 width: parent.width
@@ -546,7 +643,7 @@ Item {
               HintedToggle {
                 visible: !!invertSetting
                 width: parent.width
-                label: "Invert scroll"
+                label: "Invert wheel"
                 info: Model.helpForSetting(invertSetting, "Reverse the vertical wheel.")
                 checked: invertSetting ? Model.boolValue(invertSetting) : false
                 onClicked: root.writeToggle(invertSetting)
@@ -554,7 +651,7 @@ Item {
               HintedToggle {
                 visible: !!hiresSetting && hiresSetting.kind === "toggle"
                 width: parent.width
-                label: "High-resolution scroll"
+                label: "Fine scroll"
                 info: Model.helpForSetting(hiresSetting, "Finer wheel steps.")
                 checked: hiresSetting ? Model.boolValue(hiresSetting) : false
                 onClicked: root.writeToggle(hiresSetting)
@@ -564,11 +661,11 @@ Item {
             SectionCard {
               visible: root.section === "device" && (!!(thumbInvertSetting || thumbModeSetting) && root.canWrite)
               width: parent.width
-              title: "Thumb wheel"
+              title: "Side wheel"
               HintedToggle {
                 visible: !!thumbInvertSetting
                 width: parent.width
-                label: "Invert thumb wheel"
+                label: "Invert side wheel"
                 info: Model.helpForSetting(thumbInvertSetting, "Reverse the thumb wheel.")
                 checked: thumbInvertSetting ? Model.boolValue(thumbInvertSetting) : false
                 onClicked: root.writeToggle(thumbInvertSetting)
@@ -576,7 +673,7 @@ Item {
               HintedToggle {
                 visible: !!thumbModeSetting && thumbModeSetting.kind === "toggle"
                 width: parent.width
-                label: "HID++ thumb wheel"
+                label: "HID++ side wheel"
                 info: Model.helpForSetting(thumbModeSetting, "Send thumb-wheel motion as HID++ for Solaar rules.")
                 checked: thumbModeSetting ? Model.boolValue(thumbModeSetting) : false
                 onClicked: root.writeToggle(thumbModeSetting)
@@ -584,9 +681,192 @@ Item {
             }
 
             SectionCard {
+              visible: root.section === "lights"
+              width: parent.width
+              title: I18n.t(root.lang, "lights.title")
+
+              Row {
+                width: parent.width
+                spacing: Style.space(8)
+                Text {
+                  width: parent.width - lightsRefresh.width - lightsAccessButton.width - parent.spacing * 2
+                  text: I18n.t(root.lang, "lights.intro")
+                  color: root.dim
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.bodySmall
+                  wrapMode: Text.WordWrap
+                }
+                Button {
+                  id: lightsRefresh
+                  text: I18n.t(root.lang, "common.refresh")
+                  bordered: true
+                  focusable: true
+                  enabled: !root.lightsBusy
+                  onClicked: root.refreshLights()
+                }
+                Button {
+                  id: lightsAccessButton
+                  text: I18n.t(root.lang, "lights.enableAccess")
+                  bordered: true
+                  focusable: true
+                  onClicked: root.installLitraRules()
+                }
+              }
+
+              Text {
+                visible: !root.lightsAccess
+                width: parent.width
+                text: I18n.t(root.lang, "lights.accessHint")
+                color: root.dim
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.bodySmall
+                wrapMode: Text.WordWrap
+              }
+
+              Text {
+                visible: root.lightsBusy && root.lights.length === 0
+                width: parent.width
+                text: I18n.t(root.lang, "lights.scanning")
+                color: root.dim
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.bodySmall
+              }
+
+              Text {
+                visible: root.lightsError !== ""
+                width: parent.width
+                text: root.lightsError
+                textFormat: Text.PlainText
+                color: root.urgent
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.bodySmall
+                wrapMode: Text.WordWrap
+              }
+
+              Text {
+                visible: root.lightsAccess && !root.lightsBusy && root.lights.length === 0 && root.lightsError === ""
+                width: parent.width
+                text: I18n.t(root.lang, "lights.empty")
+                color: root.dim
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.bodySmall
+              }
+
+              Repeater {
+                model: root.lights
+                Rectangle {
+                  required property var modelData
+                  width: parent.width
+                  implicitHeight: lightColumn.implicitHeight + Style.space(24)
+                  radius: Style.cornerRadius
+                  color: Qt.alpha(root.foreground, 0.035)
+
+                  Column {
+                    id: lightColumn
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.margins: Style.space(12)
+                    spacing: Style.space(10)
+
+                    Row {
+                      width: parent.width
+                      spacing: Style.space(8)
+                      Text {
+                        width: parent.width - lightPower.width - parent.spacing
+                        text: modelData.name
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        color: root.foreground
+                        font.family: root.fontFamily
+                        font.pixelSize: Style.font.body
+                        font.bold: true
+                      }
+                      Button {
+                        id: lightPower
+                        text: modelData.on ? I18n.t(root.lang, "lights.turnOff") : I18n.t(root.lang, "lights.turnOn")
+                        bordered: true
+                        focusable: true
+                        onClicked: root.setLight(modelData, { on: !modelData.on })
+                      }
+                    }
+
+                    Text {
+                      width: parent.width
+                      text: (modelData.serial || modelData.path || "") + "  ·  " + (modelData.on ? "On" : "Off")
+                      textFormat: Text.PlainText
+                      color: root.dim
+                      font.family: root.fontFamily
+                      font.pixelSize: Style.font.caption
+                      elide: Text.ElideRight
+                    }
+
+                    Row {
+                      width: parent.width
+                      Text {
+                        text: I18n.t(root.lang, "lights.brightness")
+                        color: root.foreground
+                        font.family: root.fontFamily
+                        font.pixelSize: Style.font.body
+                        font.bold: true
+                      }
+                      Item { width: Math.max(0, 1); height: 1 }
+                      Text {
+                        text: (modelData.maxBrightness > 0 ? Math.round(100 * modelData.brightness / modelData.maxBrightness) : 0) + "%"
+                        color: root.dim
+                        font.family: root.fontFamily
+                        font.pixelSize: Style.font.body
+                      }
+                    }
+
+                    PanelSlider {
+                      width: parent.width
+                      bar: root.bar
+                      minimum: 0
+                      maximum: 100
+                      step: 1
+                      integer: true
+                      value: modelData.maxBrightness > 0 ? Math.round(100 * modelData.brightness / modelData.maxBrightness) : 0
+                      onReleased: function(next) { root.setLight(modelData, { brightness: next }) }
+                    }
+
+                    Row {
+                      width: parent.width
+                      Text {
+                        text: I18n.t(root.lang, "lights.temperature")
+                        color: root.foreground
+                        font.family: root.fontFamily
+                        font.pixelSize: Style.font.body
+                        font.bold: true
+                      }
+                      Item { width: Math.max(0, 1); height: 1 }
+                      Text {
+                        text: Math.round(modelData.temperature || modelData.minTemperature || 2700) + " K"
+                        color: root.dim
+                        font.family: root.fontFamily
+                        font.pixelSize: Style.font.body
+                      }
+                    }
+
+                    PanelSlider {
+                      width: parent.width
+                      bar: root.bar
+                      minimum: modelData.minTemperature || 2700
+                      maximum: modelData.maxTemperature || 6500
+                      step: 100
+                      integer: true
+                      value: modelData.temperature || 4000
+                      onReleased: function(next) { root.setLight(modelData, { temperature: next }) }
+                    }
+                  }
+                }
+              }
+            }
+
+            SectionCard {
               visible: root.section === "hosts" && (!!(hostSetting || (device && device.hosts && device.hosts.length)) && root.canWrite)
               width: parent.width
-              title: "Easy Switch"
+              title: "Computers"
               ButtonGroup {
                 width: parent.width
                 options: root.hostOptions
@@ -663,7 +943,7 @@ Item {
             }
             Button {
               visible: root.section === "buttons" && root.canWrite
-              text: root.showHardware ? "Hide hardware controls" : "Hardware remaps & Solaar rules"
+              text: root.showHardware ? "Hide device-level controls" : "Device-level remaps & rules"
               focusable: true
               bordered: true
               onClicked: root.showHardware = !root.showHardware
@@ -673,7 +953,7 @@ Item {
               visible: root.section === "buttons" && root.canWrite && root.showHardware
               width: parent.width
               title: Model.isKeyboard(device) ? "Key assignments" : "Button assignments"
-              description: "Hardware remaps apply across all apps. Solaar rule handling is for external Solaar rules; leave it Regular when using assignments above."
+              description: "Device-level remaps apply across all apps. Solaar rule handling is for external Solaar rules; leave it Regular when using LogiCenter commands."
               Text {
                 visible: root.assignmentControls.length === 0
                 width: parent.width
@@ -770,10 +1050,10 @@ Item {
             SectionCard {
               visible: root.section === "profiles" && (root.canWrite)
               width: parent.width
-              title: "Local profiles"
+              title: "Saved setups"
               Text {
                 width: parent.width
-                text: "Save this device’s current settings and apply them later. Profiles stay on this computer, include the pointer acceleration choice, and exclude the Easy Switch channel."
+                text: "Save this device’s tuning and apply it later. Setups stay on this computer, include the pointer acceleration choice, and exclude the computer-switch channel."
                 color: root.dim
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.caption
@@ -785,7 +1065,7 @@ Item {
                 TextField {
                   id: profileField
                   width: parent.width - saveBtn.implicitWidth - parent.spacing
-                  placeholderText: "Profile name, e.g. Work"
+                  placeholderText: "Setup name, e.g. Work"
                   font.family: root.fontFamily
                   onAccepted: {
                     mx.saveProfile(text)
@@ -794,7 +1074,7 @@ Item {
                 }
                 Button {
                   id: saveBtn
-                  text: "Save"
+                  text: "Save setup"
                   bordered: true
                   focusable: true
                   foreground: root.foreground
@@ -843,10 +1123,118 @@ Item {
               }
               Text {
                 visible: root.deviceProfiles.length === 0
-                text: "No profiles yet."
+                text: "No saved setups yet."
                 color: root.dim
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.caption
+              }
+            }
+
+            SectionCard {
+              visible: root.section === "setup"
+              width: parent.width
+              title: I18n.t(root.lang, "setup.title")
+
+              Row {
+                width: parent.width
+                spacing: Style.space(8)
+                Text {
+                  text: I18n.t(root.lang, "setup.solaar")
+                  color: root.foreground
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.body
+                  font.bold: true
+                }
+                Item { width: Math.max(0, 1); height: 1 }
+                Text {
+                  text: mx.installed ? I18n.t(root.lang, "setup.installed") : I18n.t(root.lang, "setup.missing")
+                  color: mx.installed ? root.foreground : root.urgent
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.body
+                }
+              }
+              Text {
+                width: parent.width
+                text: I18n.t(root.lang, "setup.solaarHint")
+                color: root.dim
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.bodySmall
+                wrapMode: Text.WordWrap
+              }
+              Text {
+                visible: !!mx.message || !!mx.lastError
+                width: parent.width
+                text: mx.message || mx.lastError
+                textFormat: Text.PlainText
+                color: root.urgent
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.bodySmall
+                wrapMode: Text.WordWrap
+              }
+              Text {
+                width: parent.width
+                text: mx.accessible ? I18n.t(root.lang, "setup.accessOk") : I18n.t(root.lang, "setup.accessDenied")
+                color: mx.accessible ? root.dim : root.urgent
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+                wrapMode: Text.WordWrap
+              }
+              Row {
+                width: parent.width
+                spacing: Style.space(8)
+                Button {
+                  text: I18n.t(root.lang, "setup.installSolaar")
+                  bordered: true
+                  focusable: true
+                  onClicked: mx.installSolaar()
+                }
+                Button {
+                  text: I18n.t(root.lang, "setup.reloadUdev")
+                  bordered: true
+                  focusable: true
+                  onClicked: mx.triggerUdev()
+                }
+                Button {
+                  text: I18n.t(root.lang, "setup.rescan")
+                  bordered: true
+                  focusable: true
+                  onClicked: mx.refresh(true)
+                }
+              }
+
+              Rectangle { width: parent.width; height: 1; color: Qt.alpha(root.foreground, 0.08) }
+
+              Row {
+                width: parent.width
+                spacing: Style.space(8)
+                Text {
+                  text: I18n.t(root.lang, "setup.litra")
+                  color: root.foreground
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.body
+                  font.bold: true
+                }
+                Item { width: Math.max(0, 1); height: 1 }
+                Text {
+                  text: root.lightsAccess ? I18n.t(root.lang, "setup.accessOk") : I18n.t(root.lang, "setup.accessDenied")
+                  color: root.lightsAccess ? root.foreground : root.urgent
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.body
+                }
+              }
+              Text {
+                width: parent.width
+                text: I18n.t(root.lang, "setup.litraHint")
+                color: root.dim
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.bodySmall
+                wrapMode: Text.WordWrap
+              }
+              Button {
+                text: I18n.t(root.lang, "setup.enableLitra")
+                bordered: true
+                focusable: true
+                onClicked: root.installLitraRules()
               }
             }
 
@@ -855,9 +1243,9 @@ Item {
                 || (root.section === "advanced" && extraSettings.length === 0)
                 || (root.section === "device" && !(dpiSetting || smartSetting || smartThresholdSetting || invertSetting || hiresSetting || thumbInvertSetting || thumbModeSetting || fnSetting || backlightSetting || platformSetting || lockSetting)))
               width: parent.width
-              text: root.section === "hosts" ? "This device does not expose Easy Switch controls."
-                : root.section === "advanced" ? "No additional settings are exposed by this device."
-                : "Use the other tabs to configure the settings this device exposes."
+              text: root.section === "hosts" ? "This device does not expose computer switching."
+                : root.section === "advanced" ? "No extra settings are exposed by this device."
+                : "Use the other pages to tune this device."
               color: root.dim
               font.family: root.fontFamily
               font.pixelSize: Style.font.bodySmall
@@ -867,7 +1255,7 @@ Item {
             SectionCard {
               visible: root.section === "advanced" && (extraSettings.length > 0 && root.canWrite)
               width: parent.width
-              title: "Advanced settings"
+              title: "Fine tuning"
               Repeater {
                 model: extraSettings
                 ExtraBlock {

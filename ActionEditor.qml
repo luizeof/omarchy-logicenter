@@ -293,7 +293,7 @@ Column {
       spacing: Style.space(10)
       Dropdown {
         width: parent.width
-        label: "Menu action"
+        label: "Menu behavior"
         value: editor.menuVerb
         options: [
           { value: "toggle", label: "Toggle (open or close)" },
@@ -305,7 +305,7 @@ Column {
       Dropdown {
         visible: editor.menuVerb !== "close"
         width: parent.width
-        label: "Route"
+        label: "Destination"
         value: editor.menuRoute
         options: editor.routeOptions
         onChanged: function(value) { editor.menuRoute = value }
@@ -333,7 +333,7 @@ Column {
       spacing: Style.space(10)
       Dropdown {
         width: parent.width
-        label: "Omarchy command"
+        label: "Command"
         value: editor.commandId
         options: editor.commandOptions
         onChanged: function(value) { editor.commandId = value }
@@ -354,7 +354,7 @@ Column {
       spacing: Style.space(10)
       Dropdown {
         width: parent.width
-        label: "App"
+        label: "Target"
         value: editor.launchTarget
         options: editor.launchOptions
         onChanged: function(value) { editor.launchTarget = value }
@@ -407,7 +407,7 @@ Column {
           border.color: parent.activeFocus ? Color.accent : Qt.alpha(Color.foreground, 0.18)
           radius: Style.cornerRadius
         }
-        Accessible.name: "Action sequence"
+        Accessible.name: "Macro chain"
       }
       Text {
         width: parent.width
@@ -421,7 +421,7 @@ Column {
 
     Text {
       visible: editor.mode === "shortcut" || editor.mode === "gesture"
-      text: editor.mode === "gesture" ? "Click action" : "Shortcut steps"
+      text: editor.mode === "gesture" ? "Tap action" : "Key steps"
       color: editor.muted
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
@@ -445,11 +445,11 @@ Column {
         border.color: parent.activeFocus ? Color.accent : Qt.alpha(Color.foreground, 0.18)
         radius: Style.cornerRadius
       }
-      Accessible.name: "Shortcut steps"
+      Accessible.name: "Key steps"
     }
     Button {
       visible: editor.mode === "shortcut" || editor.mode === "gesture"
-      text: editor.recording ? "Press a shortcut · Esc to cancel" : "Record shortcut"
+      text: editor.recording ? "Press keys · Esc to cancel" : "Capture keys"
       bordered: true
       focusable: true
       selected: editor.recording

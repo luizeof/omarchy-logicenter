@@ -59,7 +59,7 @@ assert.equal(Model.controlLabel(mxKeys, { key: '264', label: 'Emoji' }), 'Emoji'
 assert.deepEqual(Model.controlPresets(mxKeys, { key: '264' }).map(p => p.label), ['Emoji picker', 'Clipboard'])
 assert.equal(Model.controlPresets(mxKeys, { key: '416' }).length, 0)
 assert.equal(I18n.t('pt-BR', 'common.close'), 'Sair')
-assert.equal(I18n.t('es', 'nav.profiles'), 'Perfiles')
+assert.equal(I18n.t('es', 'nav.profiles'), 'Ajustes guardados')
 assert.equal(I18n.t('xx', 'common.close'), 'Close')
 assert.equal(I18n.languages().length, 3)
 const grouped = Model.deviceGroups([

@@ -398,7 +398,7 @@ Panel {
             spacing: Style.space(8)
 
             PanelSectionHeader {
-              text: "DEVICES"
+              text: "YOUR GEAR"
               foreground: root.foreground
               fontFamily: root.fontFamily
             }
@@ -439,7 +439,7 @@ Panel {
             SliderBlock {
               visible: !!dpiSetting
               width: parent.width
-              title: "Sensitivity"
+              title: "Pointer speed"
               subtitle: dpiSetting ? (Math.round(Model.numericValue(dpiSetting, 0)) + " DPI") : ""
               info: Model.helpForSetting(dpiSetting, "How far the pointer travels. 8K is 8000 DPI, the MX sensor maximum.")
               setting: dpiSetting
@@ -512,7 +512,7 @@ Panel {
             HintedToggle {
               visible: root.showAccel
               width: parent.width
-              label: "macOS-style acceleration"
+              label: "Momentum acceleration"
               info: Model.pointerAccelHelp()
               checked: !!(mx && mx.pointerAccelerated)
               hasCursor: root.cursorActive && root.focusSection === "pointer" && root.cursorIndex === (dpiSetting ? 1 : 0) + (pointerSetting ? 1 : 0)
@@ -558,7 +558,7 @@ Panel {
             HintedToggle {
               visible: !!invertSetting
               width: parent.width
-              label: "Invert scroll"
+              label: "Invert wheel"
               info: Model.helpForSetting(invertSetting, "Reverse the vertical wheel direction.")
               checked: invertSetting ? Model.boolValue(invertSetting) : false
               hasCursor: root.cursorActive && root.focusSection === "scroll" && root.cursorIndex === (smartSetting ? 1 : 0)
@@ -569,7 +569,7 @@ Panel {
             HintedToggle {
               visible: !!hiresSetting && hiresSetting.kind === "toggle"
               width: parent.width
-              label: "High-resolution scroll"
+              label: "Fine scroll"
               info: Model.helpForSetting(hiresSetting, "Finer wheel steps. Best over Bluetooth on the MX Master 3S.")
               checked: hiresSetting ? Model.boolValue(hiresSetting) : false
               hasCursor: root.cursorActive && root.focusSection === "scroll" && root.cursorIndex === ((smartSetting ? 1 : 0) + (invertSetting ? 1 : 0))
@@ -650,7 +650,7 @@ Panel {
 
           Button {
             visible: root.canWrite
-            text: "All settings"
+            text: "Open LogiCenter"
             bordered: true
             width: parent.width
             foreground: root.foreground

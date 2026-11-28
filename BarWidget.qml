@@ -147,7 +147,7 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     tooltipText: {
-      if (!mx.hasDevice) return mx.installed ? "No MX device" : "LogiCenter — install Solaar"
+      if (!mx.hasDevice) return mx.installed ? "No Logitech device" : "LogiCenter — install Solaar"
       var name = Model.plainHidText(mx.selectedDevice && mx.selectedDevice.name ? mx.selectedDevice.name : "MX")
       var link = Model.connectionLabel(mx.selectedDevice)
       var battery = mx.batteryPercent >= 0 ? (" · " + mx.batteryPercent + "%") : ""
