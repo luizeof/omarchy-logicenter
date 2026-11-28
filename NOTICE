@@ -1,0 +1,19 @@
+LogiCenter
+Copyright (C) 2026 Luiz Eduardo de Oliveira Fonseca
+
+This project is a fork of MX Control by Zach Wilke:
+https://github.com/zachwilke/omarchy-mxcontrol
+Copyright (C) 2026 Zach Wilke
+
+The original project built the HID++ discovery, shared Omarchy service,
+action runtime, pointer acceleration, and the first Omarchy interface.
+LogiCenter keeps the GPL-2.0-or-later license and preserves the original
+copyright notice.
+
+LogiCenter talks to Logitech devices through Solaar:
+https://github.com/pwr-Solaar/Solaar
+Solaar is licensed under the GNU GPL.
+
+Logitech, MX Master, MX Keys, and related marks are trademarks of Logitech.
+LogiCenter is an independent community project and is not affiliated with
+or endorsed by Logitech.

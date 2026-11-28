@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "id": "io.github.zachwilke.mx",
-  "name": "MX Control",
-  "version": "1.6.0",
-  "author": "Zach Wilke",
+  "id": "io.github.luizeof.logicenter",
+  "name": "LogiCenter",
+  "version": "0.1.0",
+  "author": "Luiz Eduardo de Oliveira Fonseca",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/zachwilke/omarchy-mxcontrol",
-  "repository": "https://github.com/zachwilke/omarchy-mxcontrol.git",
-  "description": "Logitech settings for Omarchy, with shortcuts, app-specific actions, gestures, hardware remaps, and local profiles.",
+  "homepage": "https://github.com/luizeof/logicenter",
+  "repository": "https://github.com/luizeof/logicenter.git",
+  "description": "A beautiful, keyboard-first control center for Logitech MX mice and keyboards on Omarchy.",
   "dependencies": {
     "required": [
       {
@@ -55,13 +55,14 @@
     "service": "Service.qml"
   },
   "barWidget": {
-    "displayName": "MX Control",
-    "description": "Battery and settings for MX devices on Bluetooth, USB, Bolt, and Unifying",
+    "displayName": "LogiCenter",
+    "description": "Battery, settings, shortcuts, and actions for Logitech MX mice and keyboards",
     "category": "Devices",
     "allowMultiple": false,
     "defaultSection": "right",
     "defaults": {
-      "refreshIntervalSec": 15
+      "refreshIntervalSec": 15,
+      "language": "en"
     },
     "schema": [
       {
@@ -78,6 +79,12 @@
         "type": "string",
         "label": "Preferred device id",
         "defaultValue": ""
+      },
+      {
+        "key": "language",
+        "type": "string",
+        "label": "Language",
+        "defaultValue": "en"
       }
     ]
   }
