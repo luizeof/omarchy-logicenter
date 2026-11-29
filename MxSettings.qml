@@ -74,6 +74,16 @@ Item {
     return I18n.t(lang, deviceType === "keyboard" ? "settings.noKeyboardHint" : "settings.noMouseHint")
   }
   onSectionChanged: flick.contentY = 0
+  onKeyboardDevicesChanged: {
+    if (deviceType === "keyboard" && mx && keyboardDevices.length &&
+        (!mx.selectedDevice || !Model.isKeyboard(mx.selectedDevice)))
+      mx.selectDevice(String(keyboardDevices[0].id))
+  }
+  onMouseDevicesChanged: {
+    if (deviceType === "mouse" && mx && mouseDevices.length &&
+        (!mx.selectedDevice || !Model.isMouse(mx.selectedDevice)))
+      mx.selectDevice(String(mouseDevices[0].id))
+  }
 
   function resolveService() {
     if (service || !shell) return
@@ -103,7 +113,7 @@ Item {
       return
     }
     var list = type === "keyboard" ? keyboardDevices : mouseDevices
-    if (list.length) mx.selectDevice(String(list[0].id))
+    if (list.length && mx) mx.selectDevice(String(list[0].id))
     if (section === "lights") section = "device"
     normalizeSection()
   }
