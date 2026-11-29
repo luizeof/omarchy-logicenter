@@ -50,3 +50,15 @@ class PlainHidTextTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StatusRecoveryTests(unittest.TestCase):
+    def test_payload_writable_detects_stale_hidraw_only_snapshot(self):
+        self.assertFalse(mxctl.payload_writable({"devices": [{"readonly": True, "settings": []}]}))
+        self.assertTrue(mxctl.payload_writable({"devices": [{"readonly": False, "settings": []}]}))
+        self.assertFalse(mxctl.payload_writable({}))
+
+    def test_hidraw_mx_present_requires_an_online_mx_device(self):
+        self.assertTrue(mxctl.hidraw_mx_present([{"name": "MX Master 4", "online": True}]))
+        self.assertFalse(mxctl.hidraw_mx_present([{"name": "MX Master 4", "online": False}]))
+        self.assertFalse(mxctl.hidraw_mx_present([{"name": "Bolt Receiver", "online": True}]))

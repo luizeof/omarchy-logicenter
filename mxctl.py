@@ -1324,6 +1324,22 @@ def collect_status(mods, opened, hid_devices, adapters, permission_error, full: 
     return snap
 
 
+def payload_writable(payload: dict) -> bool:
+    """True when at least one described device can be configured.
+
+    A stale Solaar handle is published as a read-only hidraw entry with no
+    settings; this is the signal the serve loop uses to reopen devices.
+    """
+    return any(not item.get("readonly") for item in (payload or {}).get("devices") or [])
+
+
+def hidraw_mx_present(hid_devices: list[dict]) -> bool:
+    return any(
+        is_mx_name(str(item.get("name") or "")) and item.get("online", False)
+        for item in hid_devices or []
+    )
+
+
 def status_command() -> None:
     hid_devices, adapters = scan_hidraw_with_battery()
     mods, import_error = import_solaar()
@@ -2040,6 +2056,26 @@ def serve_command() -> int:
             full=True,
             on_partial=publish,
         )
+        # A Bluetooth reconnect can leave the initial Solaar handle stale.
+        # The snapshot then contains only a read-only hidraw entry. Reopen the
+        # devices once before serving so the bar does not look empty until the
+        # next topology change.
+        if mods is not None and not payload_writable(payload) and hidraw_mx_present(hid_devices):
+            try:
+                close_all(mods)
+                opened, permission_error = open_devices(mods)
+                hid_devices, adapters = scan_hidraw_with_battery()
+                payload = collect_status(
+                    mods,
+                    opened,
+                    hid_devices,
+                    adapters,
+                    permission_error,
+                    full=True,
+                    on_partial=publish,
+                )
+            except Exception as exc:
+                last_error = plain_hid_text(str(exc))
         try:
             actions.sync(list(iter_devices(opened)), load_actions())
         except Exception as exc:
@@ -2080,6 +2116,26 @@ def serve_command() -> int:
                     last_heartbeat = time.monotonic()
                     refresh_batteries(opened, payload, skip=covered)
                     actions.check(list(iter_devices(opened)))
+                    # A device that reconnects over Bluetooth can keep a stale
+                    # Solaar handle. Reopen once on the heartbeat when the
+                    # snapshot has no writable device but hidraw still sees one.
+                    if mods is not None and not payload_writable(payload) and hidraw_mx_present(hid_devices):
+                        try:
+                            close_all(mods)
+                            opened, permission_error = open_devices(mods)
+                            hid_devices, adapters = scan_hidraw_with_battery()
+                            payload = collect_status(
+                                mods,
+                                opened,
+                                hid_devices,
+                                adapters,
+                                permission_error,
+                                full=True,
+                            )
+                            actions.sync(list(iter_devices(opened)), actions.bindings)
+                            sync_pointer(payload)
+                        except Exception as exc:
+                            last_error = plain_hid_text(str(exc))
                     payload["lastError"] = last_error
                     publish(payload)
                 elif sysfs_changed or action_changed or pointer_changed:

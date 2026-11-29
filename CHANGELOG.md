@@ -5,6 +5,17 @@ All notable changes to LogiCenter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-11-29
+
+### Fixed
+
+- Reopen stale Solaar device handles when a Bluetooth mouse/keyboard
+  reconnects. The helper now retries at startup and on the 60-second heartbeat
+  when the snapshot contains only a read-only hidraw entry, so the bar and
+  settings window no longer look empty until a manual restart.
+- Added regression checks for the writable-snapshot detector and the online
+  MX hidraw check.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
