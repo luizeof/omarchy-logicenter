@@ -187,7 +187,7 @@ function isKeyboard(device) {
   if (!device) return false
   var kind = String(device.kind || "").toLowerCase()
   if (kind.indexOf("key") !== -1) return true
-  return /key|mechanical/.test(String(device.name || "").toLowerCase())
+  return /key|mechanical|pop icon|pop keys/.test(String(device.name || "").toLowerCase())
 }
 
 function deviceMatches(device, needle) {
@@ -646,8 +646,9 @@ function keyboardFamily(device, setting) {
 function keyboardFamilyLabel(family, device) {
   var blob = deviceBlob(device)
   if (family === "pop") {
-    if (blob.indexOf("icon") !== -1) return "POP Icon Keys"
-    return "POP Keys"
+    // POP Icon and POP Icon Keys share the compact POP family. Keep the
+    // label stable and plain; the header shows the device's own name.
+    return blob.indexOf("icon") !== -1 ? "POP Icon" : "POP Keys"
   }
   if (family === "mini") {
     if (blob.indexOf("mechanical") !== -1) return "MX Mechanical Mini"

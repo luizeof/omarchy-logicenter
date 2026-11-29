@@ -61,10 +61,14 @@ assert.equal(Model.controlPresets(mxKeys, { key: '416' }).length, 0)
 
 const popKeys = { name: 'POP Keys', kind: 'keyboard' }
 const popIcon = { name: 'POP Icon Keys', kind: 'keyboard' }
+const popIconNameOnly = { name: 'POP Icon', kind: 'unknown' }
+assert.equal(Model.isKeyboard(popIconNameOnly), true)
+assert.equal(Model.keyboardFamily(popIconNameOnly, { keys: [] }), 'pop')
+assert.equal(Model.keyboardFamilyLabel('pop', popIconNameOnly), 'POP Icon')
 const popMouse = { name: 'POP Mouse', kind: 'mouse' }
 assert.equal(Model.keyboardFamily(popKeys, { keys: [] }), 'pop')
 assert.equal(Model.keyboardFamilyLabel('pop', popKeys), 'POP Keys')
-assert.equal(Model.keyboardFamilyLabel('pop', popIcon), 'POP Icon Keys')
+assert.equal(Model.keyboardFamilyLabel('pop', popIcon), 'POP Icon')
 assert.equal(Model.controlLabel(popKeys, { key: '259', label: 'Dictation' }), 'Dictation')
 assert.deepEqual(Model.controlPresets(popKeys, { key: '259' }).map(p => p.label), ['Dictation', 'Clipboard'])
 
