@@ -1,6 +1,6 @@
 # Device and control matrix
 
-LogiCenter discovers controls from each device's HID++ `divert-keys` and
+Editions and regional bundles share the same HID++ control set unless the firmware differs. LogiCenter discovers controls from each device's HID++ `divert-keys` and
 `reprogrammable-keys` settings. The CIDs below are the common values reported
 by Logitech devices; firmware can expose a subset, add a control, or use a
 different label. Anything the device reports is listed in the action editor.
@@ -18,6 +18,7 @@ different label. Anything the device reports is listed in the action editor.
 | MX Master 4 | 80 / 81 | 82 | 83 / 86 | 195 | 196 | — | **Actions Ring/haptic 416** |
 | MX Anywhere 2 / 2S | 80 / 81 | 82 | 83 / 86 | — | 196 | — | Compact body |
 | MX Anywhere 3 / 3S | 80 / 81 | 82 | 83 / 86 | — | 196 | — | Compact body |
+| MX Anywhere 3 / 3S for Business | 80 / 81 | 82 | 83 / 86 | — | 196 | — | Compact body |
 | MX Vertical | 80 / 81 | 82 | 83 / 86 | — | — | 237 / 253 | Vertical grip |
 | MX Ergo / Ergo S | 80 / 81 | 82 | 83 / 86 | — | — | 237 / 253 | Trackball |
 | MX Lift | 80 / 81 | 82 | 83 / 86 | — | — | 237 / 253 | Vertical grip |
@@ -35,11 +36,14 @@ normal clicking. The thumb wheel is a scroll axis, not a button.
 | MX Keys | Brightness, task view, media | Dictation 259, Emoji 264, Capture 266, Mic mute 284, AI 436 | 209–211 | 226 / 227 or setting |
 | MX Keys S | Brightness, task view, media | Dictation 259, Emoji 264, Capture 266, Mic mute 284, AI 436, DND 285 | 209–211 | Setting |
 | MX Keys for Business | Brightness, task view, media | Dictation 259, Emoji 264, Capture 266, Mic mute 284 | 209–211 | Setting |
+| MX Keys S for Business | Brightness, task view, media | Dictation 259, Emoji 264, Capture 266, Mic mute 284, AI 436 | 209–211 | Setting |
+| MX Keys Mini for Mac | Compact row | Dictation 259, Emoji 264, Capture 266, Mic mute 284 | 209–211 | Setting |
 | MX Keys Mini | Compact row | Dictation 259, Emoji 264, Capture 266, Mic mute 284, DND 285 | 209–211 | Setting |
 | MX Keys Mini for Business | Compact row | Dictation 259, Emoji 264, Capture 266, Mic mute 284 | 209–211 | Setting |
 | MX Keys for Mac | Brightness, media, language | Dictation 259, Emoji 264, Capture 266, Mic mute 284 | 209–211 | Setting |
 | MX Mechanical | Full row | Media, backlight, dictation/emoji where reported | 209–211 | Setting |
 | MX Mechanical Mini | Compact row | Media, backlight, dictation/emoji where reported | 209–211 | Setting |
+| MX Mechanical Mini for Mac / Business | Compact row | Media, backlight, dictation/emoji where reported | 209–211 | Setting |
 | Craft | Full row + crown | Media, dictation/emoji where reported | 209–211 | Setting |
 | POP Keys | Compact row | Emoji 260–263, 419–422; Emoji 264; Dictation 259; Capture 266; Mic mute 284; Cut/Copy/Paste 425–427 | 209–211 | — |
 | POP Icon Keys | Compact row | Emoji variants, Dictation, Capture, Mic mute, Cut/Copy/Paste | 209–211 | — |

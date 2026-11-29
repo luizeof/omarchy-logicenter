@@ -5,6 +5,21 @@ All notable changes to LogiCenter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-11-29
+
+### Fixed
+
+- Auto-select the first mouse or keyboard when a device of the active type
+  appears. A keyboard connected while the Keyboard tab is open, or a mouse
+  reconnecting while the Mouse tab is open, no longer leaves the workspace
+  empty.
+
+### Docs
+
+- Completed the MX edition matrix (Business, Mac, and Mini variants) and added
+  the borderless-window recommendation.
+- Manifest version is now `0.4.1`.
+
 ## [0.4.0] - 2026-11-29
 
 ### Added
@@ -24,6 +39,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - **[Device and control matrix](docs/DEVICE-MATRIX.md)** — every MX mouse and
   keyboard family, the known CIDs, what is software-mappable, and what is only
   a hardware remap or a scroll axis.
+- **Borderless settings window** — the recommended Hyprland rule hides the shell
+  titlebar; LogiCenter has its own Close button.
 - Stable identity preference: `unitId` before `serial`, so a Bluetooth
   reconnect cannot orphan an action or pointer preference.
 
