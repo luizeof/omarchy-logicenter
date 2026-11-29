@@ -67,6 +67,14 @@ assert.equal(Model.keyboardFamilyLabel('pop', popKeys), 'POP Keys')
 assert.equal(Model.keyboardFamilyLabel('pop', popIcon), 'POP Icon Keys')
 assert.equal(Model.controlLabel(popKeys, { key: '259', label: 'Dictation' }), 'Dictation')
 assert.deepEqual(Model.controlPresets(popKeys, { key: '259' }).map(p => p.label), ['Dictation', 'Clipboard'])
+
+const anywhere = { name: 'MX Anywhere 3S', kind: 'mouse' }
+const ergo = { name: 'MX Ergo', kind: 'mouse' }
+assert.equal(Model.controlLabel(anywhere, { key: '83', label: 'Back Button' }), 'Back button')
+assert.deepEqual(Model.controlPresets(anywhere, { key: '83' }).map(p => p.label), ['Back', 'Previous tab'])
+assert.equal(Model.controlLabel(ergo, { key: '237', label: 'DPI Change' }), 'DPI button')
+assert.equal(Model.controlPresets(ergo, { key: '195' }).find(p => p.label === 'Swipe gestures').mode, 'gesture')
+assert.equal(Model.controlPresets(anywhere, { key: '416' }).length, 0)
 assert.equal(Model.mouseFamily(popMouse), 'pop')
 assert.equal(Model.controlLabel(popMouse, { key: '264', label: 'Emoji' }), 'Emoji')
 assert.deepEqual(Model.controlPresets(popMouse, { key: '264' }).map(p => p.label), ['Emoji picker', 'Clipboard'])
@@ -79,6 +87,7 @@ assert.equal(Model.controlLabel({ name: 'MX Keys S', kind: 'keyboard' }, { key: 
 assert.deepEqual(Model.controlPresets({ name: 'MX Keys S', kind: 'keyboard' }, { key: '425' }).map(p => p.label), ['Cut', 'Copy'])
 assert.deepEqual(Model.controlPresets({ name: 'MX Keys S', kind: 'keyboard' }, { key: '426' }).map(p => p.label), ['Copy', 'Paste'])
 assert.deepEqual(Model.controlPresets(popKeys, { key: '259' }).map(p => p.label), ['Dictation', 'Clipboard'])
+
 assert.equal(I18n.t('pt-BR', 'common.close'), 'Sair')
 assert.equal(I18n.t('es', 'nav.profiles'), 'Ajustes guardados')
 assert.equal(I18n.t('xx', 'common.close'), 'Close')

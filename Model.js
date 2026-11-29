@@ -1181,15 +1181,18 @@ function actionSummary(row) {
   return String(row.shortcut || "").replace(/\n/g, " → ")
 }
 
-var MASTER_LABELS = {
+var MOUSE_LABELS = {
   "82": "Middle button",
   "83": "Back button",
   "86": "Forward button",
   "195": "Gesture button",
-  "196": "SmartShift button"
+  "196": "SmartShift button",
+  "237": "DPI button",
+  "253": "DPI button",
+  "416": "Actions Ring (Haptic)"
 }
 
-var MASTER_PRESETS = {
+var MOUSE_PRESETS = {
   "82": [
     { label: "Copy", mode: "shortcut", shortcut: "CTRL+c" },
     { label: "Paste", mode: "shortcut", shortcut: "CTRL+v" },
@@ -1346,9 +1349,11 @@ function controlLabel(device, control) {
   var name = device && (device.name || device.codename) ? String(device.name || device.codename) : ""
   if (id === "416" && /mx master 4/i.test(name)) return "Actions Ring (Haptic)"
   if (isKeyboard(device) && KEYBOARD_LABELS[id]) return KEYBOARD_LABELS[id]
-  if (/pop mouse/i.test(deviceBlob(device)) && (MASTER_LABELS[id] || KEYBOARD_LABELS[id]))
-    return MASTER_LABELS[id] || KEYBOARD_LABELS[id]
-  if (/mx master/i.test(deviceBlob(device)) && MASTER_LABELS[id]) return MASTER_LABELS[id]
+  if (isMouse(device) && MOUSE_LABELS[id]) {
+    if (id === "416" && !/mx master 4/i.test(name)) return String(control && control.label ? control.label : "Actions Ring")
+    return MOUSE_LABELS[id]
+  }
+  if (isMouse(device) && KEYBOARD_LABELS[id]) return KEYBOARD_LABELS[id]
   return String(control && control.label ? control.label : ("Control " + id))
 }
 
@@ -1356,11 +1361,9 @@ function controlPresets(device, control) {
   var id = String(control && control.key !== undefined ? control.key : control)
   var presets = []
   if (isKeyboard(device)) presets = KEYBOARD_PRESETS[id] || []
-  else if (/pop mouse/i.test(deviceBlob(device))) {
-    presets = POP_MOUSE_PRESETS[id] || MASTER_PRESETS[id] || []
-  } else if (/mx master/i.test(deviceBlob(device))) {
+  else if (isMouse(device)) {
     if (id === "416" && !/mx master 4/i.test(String(device.name || device.codename || ""))) return []
-    presets = MASTER_PRESETS[id] || []
+    presets = POP_MOUSE_PRESETS[id] || MOUSE_PRESETS[id] || []
   }
   return presets.map(function(preset) {
     var copy = Object.assign({}, preset)
