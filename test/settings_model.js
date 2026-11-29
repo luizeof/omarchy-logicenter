@@ -58,6 +58,20 @@ const mxKeys = { name: 'MX Keys S', kind: 'keyboard', productId: 'B35B' }
 assert.equal(Model.controlLabel(mxKeys, { key: '264', label: 'Emoji' }), 'Emoji')
 assert.deepEqual(Model.controlPresets(mxKeys, { key: '264' }).map(p => p.label), ['Emoji picker', 'Clipboard'])
 assert.equal(Model.controlPresets(mxKeys, { key: '416' }).length, 0)
+
+const popKeys = { name: 'POP Keys', kind: 'keyboard' }
+const popIcon = { name: 'POP Icon Keys', kind: 'keyboard' }
+const popMouse = { name: 'POP Mouse', kind: 'mouse' }
+assert.equal(Model.keyboardFamily(popKeys, { keys: [] }), 'pop')
+assert.equal(Model.keyboardFamilyLabel('pop', popKeys), 'POP Keys')
+assert.equal(Model.keyboardFamilyLabel('pop', popIcon), 'POP Icon Keys')
+assert.equal(Model.controlLabel(popKeys, { key: '259', label: 'Dictation' }), 'Dictation')
+assert.deepEqual(Model.controlPresets(popKeys, { key: '259' }).map(p => p.label), ['Dictation', 'Clipboard'])
+assert.equal(Model.mouseFamily(popMouse), 'pop')
+assert.equal(Model.controlLabel(popMouse, { key: '264', label: 'Emoji' }), 'Emoji')
+assert.deepEqual(Model.controlPresets(popMouse, { key: '264' }).map(p => p.label), ['Emoji picker', 'Clipboard'])
+assert.equal(Model.controlLabel({ name: 'MX Keys S', kind: 'keyboard' }, { key: '436', label: 'AI' }), 'AI key')
+assert.equal(Model.controlPresets({ name: 'MX Keys S', kind: 'keyboard' }, { key: '436' })[0].mode, 'menu')
 assert.equal(I18n.t('pt-BR', 'common.close'), 'Sair')
 assert.equal(I18n.t('es', 'nav.profiles'), 'Ajustes guardados')
 assert.equal(I18n.t('xx', 'common.close'), 'Close')

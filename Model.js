@@ -569,7 +569,8 @@ var KEY_FACE = {
 var FROW_BY_FAMILY = {
   full: ["199", "200", "224", "225", "110", "226", "227", "228", "229", "230", "231", "232", "233"],
   s: ["199", "200", "224", "225", "259", "264", "284", "228", "229", "230", "231", "232", "233"],
-  mini: ["199", "200", "224", "225", "259", "264", "266", "284", "228", "229", "230", "231"]
+  mini: ["199", "200", "224", "225", "259", "264", "266", "284", "228", "229", "230", "231"],
+  pop: ["199", "200", "224", "225", "259", "264", "266", "284", "228", "229", "230", "231"]
 }
 
 var FAMILY_BY_PID = {
@@ -609,6 +610,7 @@ function keyboardFamily(device, setting) {
   var ids = presentKeyIds(setting)
   var pid = String(device && (device.productId || device.product_id) || "").toLowerCase()
 
+  if (/pop keys|pop icon/.test(blob)) return "pop"
   if (/\bmini\b/.test(blob)) return "mini"
   if (hasAnyKey(ids, ["279", "321", "316"])) return "mini"
   if (hasAnyKey(ids, ["259", "264", "284"]) && hasKeyId(ids, "266") &&
@@ -626,6 +628,10 @@ function keyboardFamily(device, setting) {
 
 function keyboardFamilyLabel(family, device) {
   var blob = deviceBlob(device)
+  if (family === "pop") {
+    if (blob.indexOf("icon") !== -1) return "POP Icon Keys"
+    return "POP Keys"
+  }
   if (family === "mini") {
     if (blob.indexOf("mechanical") !== -1) return "MX Mechanical Mini"
     if (blob.indexOf("business") !== -1) return "MX Keys Mini for Business"
@@ -703,7 +709,7 @@ function captureIdFor(family, ids) {
 
 function mxKeysLayoutFor(family, setting) {
   var ids = presentKeyIds(setting)
-  var compact = family === "mini"
+  var compact = family === "mini" || family === "pop"
   var frow = familyFrowIds(family, ids)
   var lockId = lockIdFor(family, ids)
   var fn = [deadCap("fn", compact ? 1.2 : 1.3)]
@@ -776,6 +782,7 @@ function mxKeysLayout() {
 function mouseFamily(device) {
   var blob = deviceBlob(device)
   var pid = String(device && (device.productId || device.product_id) || "").toLowerCase()
+  if (/pop mouse/.test(blob)) return "pop"
   if (/anywhere/.test(blob)) return "anywhere"
   if (/vertical/.test(blob) || pid === "b020" || pid === "407b" || pid === "c08a") return "vertical"
   if (/\blift\b/.test(blob)) return "lift"
@@ -820,6 +827,20 @@ function dpiSpotId(ids) {
 function mxMouseLayoutFor(family, setting) {
   var ids = presentKeyIds(setting)
   var dpi = dpiSpotId(ids)
+  if (family === "pop") {
+    return {
+      hull: "pop",
+      aspect: 1.18,
+      spots: [
+        mouseSpot("80", "L", "Left Button", 0.18, 0.08, 0.30, 0.22),
+        mouseSpot("81", "R", "Right Button", 0.52, 0.08, 0.30, 0.22),
+        mouseSpot("82", "", "Middle Button", 0.44, 0.09, 0.12, 0.22, "wheel"),
+        mouseSpot("264", "☺", "Emoji", 0.40, 0.34, 0.20, 0.10),
+        mouseSpot("83", "◀", "Back Button", 0.08, 0.46, 0.18, 0.10),
+        mouseSpot("86", "▶", "Forward Button", 0.08, 0.59, 0.18, 0.10)
+      ]
+    }
+  }
   if (family === "vertical" || family === "lift") {
     return {
       hull: "vertical",
@@ -1187,13 +1208,48 @@ var MASTER_PRESETS = {
 }
 
 var KEYBOARD_LABELS = {
+  "10": "Calculator",
+  "111": "Lock",
+  "191": "Print Screen",
+  "234": "Context menu",
   "259": "Dictation",
   "264": "Emoji",
   "266": "Capture",
-  "284": "Mic mute"
+  "279": "Lock / Delete",
+  "284": "Mic mute",
+  "316": "Right Option",
+  "321": "Play/Pause",
+  "436": "AI key"
+}
+
+var POP_MOUSE_PRESETS = {
+  "264": [
+    { label: "Emoji picker", mode: "command", command: "emoji" },
+    { label: "Clipboard", mode: "command", command: "clipboard" }
+  ]
 }
 
 var KEYBOARD_PRESETS = {
+  "111": [
+    { label: "Lock", mode: "command", command: "lock" },
+    { label: "Do not disturb", mode: "command", command: "notifications-silence" }
+  ],
+  "191": [
+    { label: "Screenshot region", mode: "command", command: "screenshot-region" },
+    { label: "Copy text (OCR)", mode: "command", command: "ocr-text" }
+  ],
+  "234": [
+    { label: "Open Omarchy menu", mode: "menu", verb: "toggle", route: "root" },
+    { label: "Clipboard", mode: "command", command: "clipboard" }
+  ],
+  "259": [
+    { label: "Dictation", mode: "command", command: "dictation-toggle" },
+    { label: "Clipboard", mode: "command", command: "clipboard" }
+  ],
+  "436": [
+    { label: "Open Omarchy menu", mode: "menu", verb: "toggle", route: "root" },
+    { label: "Clipboard", mode: "command", command: "clipboard" }
+  ],
   "264": [
     { label: "Emoji picker", mode: "command", command: "emoji" },
     { label: "Clipboard", mode: "command", command: "clipboard" }
@@ -1230,6 +1286,8 @@ function controlLabel(device, control) {
   var name = device && (device.name || device.codename) ? String(device.name || device.codename) : ""
   if (id === "416" && /mx master 4/i.test(name)) return "Actions Ring (Haptic)"
   if (isKeyboard(device) && KEYBOARD_LABELS[id]) return KEYBOARD_LABELS[id]
+  if (/pop mouse/i.test(deviceBlob(device)) && (MASTER_LABELS[id] || KEYBOARD_LABELS[id]))
+    return MASTER_LABELS[id] || KEYBOARD_LABELS[id]
   if (/mx master/i.test(deviceBlob(device)) && MASTER_LABELS[id]) return MASTER_LABELS[id]
   return String(control && control.label ? control.label : ("Control " + id))
 }
@@ -1238,7 +1296,9 @@ function controlPresets(device, control) {
   var id = String(control && control.key !== undefined ? control.key : control)
   var presets = []
   if (isKeyboard(device)) presets = KEYBOARD_PRESETS[id] || []
-  else if (/mx master/i.test(deviceBlob(device))) {
+  else if (/pop mouse/i.test(deviceBlob(device))) {
+    presets = POP_MOUSE_PRESETS[id] || MASTER_PRESETS[id] || []
+  } else if (/mx master/i.test(deviceBlob(device))) {
     if (id === "416" && !/mx master 4/i.test(String(device.name || device.codename || ""))) return []
     presets = MASTER_PRESETS[id] || []
   }
