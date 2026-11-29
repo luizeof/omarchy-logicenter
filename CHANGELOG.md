@@ -5,6 +5,17 @@ All notable changes to LogiCenter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Docs
+
+- Added the complete manual under [`docs/`](docs/README.md): architecture,
+  development, actions, per-device memory, the device matrix, Litra, UI, i18n,
+  testing, troubleshooting, publishing, release, FAQ, and glossary.
+- Added [`AGENTS.md`](AGENTS.md) and repository skills under `.codex/skills/`
+  for development, device support, actions, Litra, UI/i18n, and releases.
+- Linked the manual from the README.
+
 ## [0.4.2] - 2026-11-29
 
 ### Fixed

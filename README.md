@@ -21,7 +21,7 @@ Logitech's desktop software does not exist on Linux. Solaar exposes the HID++ pr
 - **Truly local** — profiles, actions, pointer preferences, and per-device memories stay on your computer. No account, no cloud, no telemetry.
 - **Mouse, Keyboard, Lights** — separate workspaces for each device type, so a mouse never shows keyboard-only rows and a keyboard never shows pointer settings.
 
-See [docs/DEVICE-MATRIX.md](docs/DEVICE-MATRIX.md) for every MX mouse and keyboard family, the known control IDs, and what is software-mappable. See [ROADMAP.md](ROADMAP.md) for new device profiles and translations. Release notes live in [CHANGELOG.md](CHANGELOG.md).
+See [docs/DEVICE-MATRIX.md](docs/DEVICE-MATRIX.md) for every MX mouse and keyboard family, the known control IDs, and what is software-mappable. The full manual — architecture, development, actions, per-device memory, Litra, UI, i18n, testing, publishing, and troubleshooting — starts at [docs/README.md](docs/README.md). See [ROADMAP.md](ROADMAP.md) for new device profiles and translations. Release notes live in [CHANGELOG.md](CHANGELOG.md).
 
 ## Screenshots
 
