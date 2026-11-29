@@ -72,6 +72,13 @@ assert.equal(Model.controlLabel(popMouse, { key: '264', label: 'Emoji' }), 'Emoj
 assert.deepEqual(Model.controlPresets(popMouse, { key: '264' }).map(p => p.label), ['Emoji picker', 'Clipboard'])
 assert.equal(Model.controlLabel({ name: 'MX Keys S', kind: 'keyboard' }, { key: '436', label: 'AI' }), 'AI key')
 assert.equal(Model.controlPresets({ name: 'MX Keys S', kind: 'keyboard' }, { key: '436' })[0].mode, 'menu')
+
+assert.equal(Model.controlLabel(popKeys, { key: '260', label: 'Emoji' }), 'Emoji: heart eyes')
+assert.deepEqual(Model.controlPresets(popKeys, { key: '419' }).map(p => p.label), ['Emoji picker', 'Clipboard'])
+assert.equal(Model.controlLabel({ name: 'MX Keys S', kind: 'keyboard' }, { key: '285', label: 'DND' }), 'Do not disturb')
+assert.deepEqual(Model.controlPresets({ name: 'MX Keys S', kind: 'keyboard' }, { key: '425' }).map(p => p.label), ['Cut', 'Copy'])
+assert.deepEqual(Model.controlPresets({ name: 'MX Keys S', kind: 'keyboard' }, { key: '426' }).map(p => p.label), ['Copy', 'Paste'])
+assert.deepEqual(Model.controlPresets(popKeys, { key: '259' }).map(p => p.label), ['Dictation', 'Clipboard'])
 assert.equal(I18n.t('pt-BR', 'common.close'), 'Sair')
 assert.equal(I18n.t('es', 'nav.profiles'), 'Ajustes guardados')
 assert.equal(I18n.t('xx', 'common.close'), 'Close')

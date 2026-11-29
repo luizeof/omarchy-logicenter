@@ -555,10 +555,27 @@ var KEY_FACE = {
   "235": { glyph: ">", title: "Right" },
   "236": { glyph: "<", title: "Left" },
   "259": { glyph: "mic", title: "Dictation" },
+  "260": { glyph: "❤", title: "Emoji: heart eyes" },
+  "261": { glyph: ":’(", title: "Emoji: crying" },
+  "262": { glyph: ":)", title: "Emoji: smiley" },
+  "263": { glyph: "😭", title: "Emoji: tears" },
   "264": { glyph: ":)", title: "Emoji" },
   "266": { glyph: "cam", title: "Capture" },
-  "279": { glyph: "Del", title: "Lock / Delete" },
   "284": { glyph: "Mic", title: "Mic mute" },
+  "285": { glyph: "DND", title: "Do not disturb" },
+  "289": { glyph: "Lang", title: "Language switch" },
+  "290": { glyph: "A", title: "Standard A" },
+  "291": { glyph: "B", title: "Standard B" },
+  "292": { glyph: "C", title: "Standard C" },
+  "419": { glyph: "●", title: "Emoji: circle" },
+  "420": { glyph: "▲", title: "Emoji: triangle" },
+  "421": { glyph: "◆", title: "Emoji: diamond" },
+  "422": { glyph: "★", title: "Emoji: star" },
+  "425": { glyph: "Cut", title: "Cut" },
+  "426": { glyph: "Copy", title: "Copy" },
+  "427": { glyph: "Paste", title: "Paste" },
+  "428": { glyph: "Cam", title: "Video on/off" },
+  "279": { glyph: "Del", title: "Lock / Delete" },
   "316": { glyph: "opt", title: "Right option" },
   "321": { glyph: "play", title: "Play" },
   "436": { glyph: "AI", title: "AI" }
@@ -1209,14 +1226,31 @@ var MASTER_PRESETS = {
 
 var KEYBOARD_LABELS = {
   "10": "Calculator",
+  "260": "Emoji: heart eyes",
+  "261": "Emoji: crying",
+  "262": "Emoji: smiley",
+  "263": "Emoji: tears",
+  "264": "Emoji",
+  "266": "Capture",
+  "284": "Mic mute",
+  "285": "Do not disturb",
+  "289": "Language switch",
+  "290": "Standard A",
+  "291": "Standard B",
+  "292": "Standard C",
+  "419": "Emoji: circle",
+  "420": "Emoji: triangle",
+  "421": "Emoji: diamond",
+  "422": "Emoji: star",
+  "425": "Cut",
+  "426": "Copy",
+  "427": "Paste",
+  "428": "Video on/off",
   "111": "Lock",
   "191": "Print Screen",
   "234": "Context menu",
   "259": "Dictation",
-  "264": "Emoji",
-  "266": "Capture",
   "279": "Lock / Delete",
-  "284": "Mic mute",
   "316": "Right Option",
   "321": "Play/Pause",
   "436": "AI key"
@@ -1229,7 +1263,37 @@ var POP_MOUSE_PRESETS = {
   ]
 }
 
+var EMOJI_PRESETS = [
+  { label: "Emoji picker", mode: "command", command: "emoji" },
+  { label: "Clipboard", mode: "command", command: "clipboard" }
+]
+
 var KEYBOARD_PRESETS = {
+  "260": EMOJI_PRESETS,
+  "261": EMOJI_PRESETS,
+  "262": EMOJI_PRESETS,
+  "263": EMOJI_PRESETS,
+  "264": EMOJI_PRESETS,
+  "419": EMOJI_PRESETS,
+  "420": EMOJI_PRESETS,
+  "421": EMOJI_PRESETS,
+  "422": EMOJI_PRESETS,
+  "425": [
+    { label: "Cut", mode: "shortcut", shortcut: "CTRL+x" },
+    { label: "Copy", mode: "shortcut", shortcut: "CTRL+c" }
+  ],
+  "426": [
+    { label: "Copy", mode: "shortcut", shortcut: "CTRL+c" },
+    { label: "Paste", mode: "shortcut", shortcut: "CTRL+v" }
+  ],
+  "427": [
+    { label: "Paste", mode: "shortcut", shortcut: "CTRL+v" },
+    { label: "Clipboard", mode: "command", command: "clipboard" }
+  ],
+  "285": [
+    { label: "Do not disturb", mode: "command", command: "notifications-silence" },
+    { label: "Lock", mode: "command", command: "lock" }
+  ],
   "111": [
     { label: "Lock", mode: "command", command: "lock" },
     { label: "Do not disturb", mode: "command", command: "notifications-silence" }
@@ -1248,10 +1312,6 @@ var KEYBOARD_PRESETS = {
   ],
   "436": [
     { label: "Open Omarchy menu", mode: "menu", verb: "toggle", route: "root" },
-    { label: "Clipboard", mode: "command", command: "clipboard" }
-  ],
-  "264": [
-    { label: "Emoji picker", mode: "command", command: "emoji" },
     { label: "Clipboard", mode: "command", command: "clipboard" }
   ],
   "266": [
