@@ -52,6 +52,7 @@ OMARCHY_COMMANDS = {
     "screenrecord-stop": (["capture", "screenrecording", "--stop-recording"], "Stop screen recording"),
     "clipboard": (["menu", "clipboard"], "Open the clipboard"),
     "emoji": (["menu", "emoji"], "Open the emoji picker"),
+    "dictation-toggle": (["dictation", "toggle"], "Toggle dictation"),
     "keybindings": (["menu", "keybindings"], "Open keybindings"),
     "lock": (["system", "lock"], "Lock the system"),
     "logout": (["system", "logout"], "Log out"),

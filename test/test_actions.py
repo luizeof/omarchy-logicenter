@@ -213,6 +213,14 @@ class ExecutorTests(unittest.TestCase):
         executor.launch.assert_called_once_with("browser", "")
         self.assertEqual(cancel.wait.call_count, 3)
 
+    def test_dictation_command_is_whitelisted(self):
+        self.assertIn("dictation-toggle", actions.OMARCHY_COMMANDS)
+        executor = actions.HyprlandExecutor()
+        with patch.object(actions.shutil, "which", return_value="/usr/bin/omarchy"), \
+                patch.object(executor, "run_process") as run:
+            executor.run_command("dictation-toggle")
+        self.assertEqual(run.call_args.args[0], ["/usr/bin/omarchy", "dictation", "toggle"])
+
     def test_run_command_and_launch_use_the_omarchy_binary(self):
         executor = actions.HyprlandExecutor()
         with patch.object(actions.shutil, "which", return_value="/usr/bin/omarchy"), \
