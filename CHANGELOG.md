@@ -5,6 +5,26 @@ All notable changes to LogiCenter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-11-29
+
+### Added
+
+- **MX Keys / MX Mechanical / Craft keyboard profiles** — family detection,
+  compact layouts, and friendly labels for AI, context-menu, print-screen,
+  lock, play/pause, right-option, and calculator keys.
+- **POP Keys / POP Icon Keys** — detected as the `pop` keyboard family with the
+  compact layout, keyboard labels, and presets.
+- **POP Mouse** — detected as the `pop` mouse family with button labels, an
+  emoji preset, and a compact mouse layout.
+- **Dictation action** — `dictation-toggle` runs `omarchy dictation toggle` and
+  is available as a keyboard preset.
+
+### Changed
+
+- Manifest version is now `0.3.0`.
+- Tests now cover the POP/MX keyboard families, labels, presets, and the
+  dictation command.
+
 ## [0.2.1] - 2026-11-29
 
 ### Fixed

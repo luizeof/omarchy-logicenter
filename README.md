@@ -42,8 +42,11 @@ LogiCenter asks each device which HID++ controls it exposes. It is not limited t
 | **MX Keys keyboards** | MX Keys, MX Keys S, MX Keys Mini, MX Keys for Business | Battery, Fn swap, backlight, key actions, profiles |
 | **MX Mechanical** | MX Mechanical, MX Mechanical Mini | Battery, backlight, key actions, profiles |
 | **Craft** | Craft Advanced Keyboard | Battery, backlight, crown/key settings as reported |
+| **POP line** | POP Keys, POP Icon Keys, POP Mouse | Dynamic HID++ controls, keyboard labels/presets, and a POP mouse layout |
 | **Future MX devices** | — | Dynamic discovery; add labels and presets in `Model.js` when a new control appears |
 | **Logitech Litra lights** | Glow, Beam, Beam LX | Power, brightness, and color temperature through the built-in USB HID driver |
+
+POP Keys and POP Mouse are detected by name. Their HID++ controls appear automatically; the editor adds labels and presets for emoji, dictation, capture, mic mute, AI, context-menu, lock, and print-screen keys.
 
 **MX Master 4 note:** the new haptic / Actions Ring button is exposed as control `416` and is labeled **Actions Ring (Haptic)**. Assign it the Omarchy menu, a built-in command, an app, or a sequence.
 
