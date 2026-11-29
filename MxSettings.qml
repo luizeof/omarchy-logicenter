@@ -29,20 +29,50 @@ Item {
     return url
   }
   readonly property string lang: (mx && mx.language) ? String(mx.language) : "en"
+  property string deviceType: "mouse"
   readonly property bool wideLayout: window.width >= Style.space(900)
-  readonly property var navigation: [
-    { key: "device", icon: "󰍽", label: I18n.t(lang, Model.isKeyboard(device) ? "nav.device.keyboard" : "nav.device.mouse"), detail: I18n.t(lang, Model.isKeyboard(device) ? "nav.device.keyboard.detail" : "nav.device.mouse.detail") },
-    { key: "buttons", icon: "󰓅", label: I18n.t(lang, Model.isKeyboard(device) ? "nav.buttons.keyboard" : "nav.buttons.mouse"), detail: I18n.t(lang, "nav.buttons.detail") },
-    { key: "lights", icon: "󰛨", label: I18n.t(lang, "nav.lights"), detail: I18n.t(lang, "nav.lights.detail") },
-    { key: "hosts", icon: "󰒍", label: I18n.t(lang, "nav.hosts"), detail: I18n.t(lang, "nav.hosts.detail") },
-    { key: "profiles", icon: "󰉉", label: I18n.t(lang, "nav.profiles"), detail: I18n.t(lang, "nav.profiles.detail") },
-    { key: "advanced", icon: "󰦨", label: I18n.t(lang, "nav.advanced"), detail: I18n.t(lang, "nav.advanced.detail") },
-    { key: "setup", icon: "󰒓", label: I18n.t(lang, "nav.setup"), detail: I18n.t(lang, "nav.setup.detail") }
+  readonly property var mouseDevices: {
+    var list = (mx && mx.displayDevices) ? mx.displayDevices : []
+    return list.filter(function(d) { return !!d && Model.isMouse(d) })
+  }
+  readonly property var keyboardDevices: {
+    var list = (mx && mx.displayDevices) ? mx.displayDevices : []
+    return list.filter(function(d) { return !!d && Model.isKeyboard(d) })
+  }
+  readonly property var typeDevices: deviceType === "keyboard" ? keyboardDevices : (deviceType === "mouse" ? mouseDevices : [])
+  readonly property var typeOptions: [
+    { value: "mouse", icon: "󰍽", label: I18n.t(lang, "type.mouse") },
+    { value: "keyboard", icon: "󰌌", label: I18n.t(lang, "type.keyboard") },
+    { value: "lights", icon: "󰛨", label: I18n.t(lang, "type.lights") }
   ]
+  readonly property var navigation: {
+    var pages = []
+    if (deviceType === "lights") {
+      pages.push({ key: "lights", icon: "󰛨", label: I18n.t(lang, "nav.lightsPage"), detail: I18n.t(lang, "nav.lights.detail") })
+    } else {
+      var keyboard = deviceType === "keyboard"
+      pages.push({ key: "device", icon: keyboard ? "󰌌" : "󰍽", label: I18n.t(lang, keyboard ? "nav.device.keyboard" : "nav.device.mouse"), detail: I18n.t(lang, keyboard ? "nav.device.keyboard.detail" : "nav.device.mouse.detail") })
+      pages.push({ key: "buttons", icon: "󰓅", label: I18n.t(lang, keyboard ? "nav.buttons.keyboard" : "nav.buttons.mouse"), detail: I18n.t(lang, "nav.buttons.detail") })
+      pages.push({ key: "hosts", icon: "󰒍", label: I18n.t(lang, "nav.hosts"), detail: I18n.t(lang, "nav.hosts.detail") })
+      pages.push({ key: "profiles", icon: "󰉉", label: I18n.t(lang, "nav.profiles"), detail: I18n.t(lang, "nav.profiles.detail") })
+      pages.push({ key: "advanced", icon: "󰦨", label: I18n.t(lang, "nav.advanced"), detail: I18n.t(lang, "nav.advanced.detail") })
+    }
+    pages.push({ key: "setup", icon: "󰒓", label: I18n.t(lang, "nav.setup"), detail: I18n.t(lang, "nav.setup.detail") })
+    return pages
+  }
   readonly property var currentPage: navigation.filter(function(n) { return n.key === root.section })[0]
-  readonly property var deviceGroups: Model.deviceGroups(mx ? mx.displayDevices : []).map(function(group) {
-    return { key: group.key, label: I18n.t(lang, "devices." + group.key), devices: group.devices }
-  })
+  readonly property string headerTitle: {
+    if (deviceType === "lights") return I18n.t(lang, "nav.lights")
+    if (device) return root.hidName(device, "Logitech device")
+    return I18n.t(lang, deviceType === "keyboard" ? "settings.noKeyboard" : "settings.noMouse")
+  }
+  readonly property string headerSubtitle: {
+    if (deviceType === "lights")
+      return root.lights.length > 0 ? (root.lights.length + " Litra") : ""
+    if (device)
+      return [Model.connectionLabel(device), Model.batteryLabel(device)].filter(function(v) { return !!v }).join("  ·  ")
+    return I18n.t(lang, deviceType === "keyboard" ? "settings.noKeyboardHint" : "settings.noMouseHint")
+  }
   onSectionChanged: flick.contentY = 0
 
   function resolveService() {
@@ -51,6 +81,44 @@ Item {
       service = shell.ensureService("io.github.luizeof.logicenter") || null
     if (!service && typeof shell.serviceFor === "function")
       service = shell.serviceFor("io.github.luizeof.logicenter")
+  }
+
+  function typeForDevice(item) {
+    if (!item) return "mouse"
+    if (Model.isKeyboard(item)) return "keyboard"
+    if (Model.isMouse(item)) return "mouse"
+    return "mouse"
+  }
+
+  function normalizeSection() {
+    if (!navigation.some(function(page) { return page.key === section }))
+      section = navigation.length > 0 ? navigation[0].key : "device"
+  }
+
+  function selectType(type) {
+    deviceType = type
+    if (type === "lights") {
+      section = "lights"
+      refreshLights()
+      return
+    }
+    var list = type === "keyboard" ? keyboardDevices : mouseDevices
+    if (list.length) mx.selectDevice(String(list[0].id))
+    if (section === "lights") section = "device"
+    normalizeSection()
+  }
+
+  function syncType() {
+    if (deviceType === "lights") return
+    if (mx && mx.selectedDevice) {
+      var selectedType = typeForDevice(mx.selectedDevice)
+      if (selectedType !== deviceType) { selectType(selectedType); return }
+      normalizeSection()
+      return
+    }
+    if (keyboardDevices.length && !mouseDevices.length) { selectType("keyboard"); return }
+    if (mouseDevices.length) { selectType("mouse"); return }
+    normalizeSection()
   }
 
   function open(payloadJson) {
@@ -65,11 +133,20 @@ Item {
       if (payloadJson) {
         try {
           var parsed = typeof payloadJson === "string" ? JSON.parse(payloadJson) : payloadJson
-          if (parsed && parsed.device) mx.selectDevice(parsed.device)
+          if (parsed && parsed.section === "lights") deviceType = "lights"
+          if (parsed && parsed.device) {
+            mx.selectDevice(parsed.device)
+            var found = (mx.displayDevices || []).filter(function(item) { return String(item.id) === String(parsed.device) })[0]
+            if (found) deviceType = root.typeForDevice(found)
+          }
           if (parsed && parsed.section && navigation.some(function(page) { return page.key === parsed.section }))
             section = parsed.section
+          if (!parsed || !parsed.device) Qt.callLater(root.syncType)
         } catch (e) { /* ignore */ }
+      } else {
+        Qt.callLater(root.syncType)
       }
+      root.normalizeSection()
     }
     Qt.callLater(function() { if (keyCatcher) keyCatcher.forceActiveFocus() })
   }
@@ -203,8 +280,14 @@ Item {
 
   readonly property var mx: root.service || localMx
 
-  readonly property var device: mx.selectedDevice
-  readonly property bool canWrite: mx.hidppReady
+  readonly property var device: {
+    if (!mx || !mx.selectedDevice) return null
+    if (deviceType === "mouse" && !Model.isMouse(mx.selectedDevice)) return null
+    if (deviceType === "keyboard" && !Model.isKeyboard(mx.selectedDevice)) return null
+    if (deviceType === "lights") return null
+    return mx.selectedDevice
+  }
+  readonly property bool canWrite: !!device && mx.hidppReady
   readonly property var dpiSetting: Model.settingByNames(device, ["dpi", "dpi-extended", "dpi_extended"])
   readonly property var smartSetting: Model.settingByNames(device, ["scroll-ratchet", "smartshift"])
   readonly property var smartThresholdSetting: Model.settingByNames(device, ["smart-shift", "smartshift"])
@@ -351,6 +434,25 @@ Item {
             }
             Column {
               width: parent.width
+              spacing: Style.space(6)
+              Repeater {
+                model: root.typeOptions
+                Button {
+                  required property var modelData
+                  width: parent.width
+                  text: modelData.label
+                  iconText: modelData.icon
+                  leftAlign: true
+                  verticalPadding: Style.space(10)
+                  selected: root.deviceType === modelData.value
+                  bordered: selected
+                  focusable: true
+                  onClicked: root.selectType(modelData.value)
+                }
+              }
+            }
+            Column {
+              width: parent.width
               spacing: Style.space(8)
               Repeater {
                 model: root.navigation
@@ -426,7 +528,7 @@ Item {
               }
               Text {
                 width: parent.width
-                text: device ? root.hidName(device, "Logitech device") : I18n.t(root.lang, "settings.noDevice")
+                text: root.headerTitle
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: root.foreground
@@ -436,9 +538,9 @@ Item {
               }
               Text {
                 width: parent.width
-                text: device ? [Model.connectionLabel(device), Model.batteryLabel(device)].filter(function(v) { return !!v }).join("  ·  ") : I18n.t(root.lang, "settings.noDeviceHint")
+                text: root.headerSubtitle
                 textFormat: Text.PlainText
-                color: mx.batteryLow ? root.urgent : root.dim
+                color: device && mx.batteryLow ? root.urgent : root.dim
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.caption
                 wrapMode: Text.WordWrap
@@ -454,32 +556,26 @@ Item {
             }
           }
 
-          Column {
-            visible: mx.displayDevices.length > 1
+          Dropdown {
+            visible: root.typeDevices.length > 1
             width: parent.width
-            spacing: Style.space(8)
-            Repeater {
-              model: root.deviceGroups
-              Column {
-                required property var modelData
-                width: parent.width
-                spacing: Style.space(4)
-                Text {
-                  text: modelData.label
-                  color: root.dim
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.caption
-                }
-                Dropdown {
-                  width: parent.width
-                  showLabel: false
-                  value: device ? String(device.id) : ""
-                  options: modelData.devices.map(function(d) { return { value: String(d.id), label: root.hidName(d, "Device") } })
-                  onChanged: function(value) { mx.selectDevice(value) }
-                  onPopupOpenChanged: root.dropdownOpen = popupOpen
-                }
-              }
+            showLabel: false
+            value: device ? String(device.id) : ""
+            options: root.typeDevices.map(function(d) { return { value: String(d.id), label: root.hidName(d, "Device") } })
+            onChanged: function(value) {
+              mx.selectDevice(value)
+              var found = root.typeDevices.filter(function(item) { return String(item.id) === String(value) })[0]
+              if (found) root.deviceType = root.typeForDevice(found)
             }
+            onPopupOpenChanged: root.dropdownOpen = popupOpen
+          }
+
+          ButtonGroup {
+            visible: !root.wideLayout
+            width: parent.width
+            options: root.typeOptions
+            value: root.deviceType
+            onChanged: function(value) { root.selectType(value) }
           }
 
           Flow {
@@ -535,7 +631,7 @@ Item {
               spacing: Style.space(6)
               Text {
                 width: parent.width
-                text: root.currentPage.label
+                text: root.currentPage ? root.currentPage.label : ""
                 color: root.foreground
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.subtitle * 1.35
@@ -543,12 +639,22 @@ Item {
               }
               Text {
                 width: parent.width
-                text: root.currentPage.detail
+                text: root.currentPage ? root.currentPage.detail : ""
                 color: root.dim
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.bodySmall
                 wrapMode: Text.WordWrap
               }
+            }
+
+            Text {
+              visible: (root.deviceType === "mouse" || root.deviceType === "keyboard") && !root.device
+              width: parent.width
+              text: I18n.t(root.lang, root.deviceType === "keyboard" ? "settings.noKeyboardHint" : "settings.noMouseHint")
+              color: root.dim
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.bodySmall
+              wrapMode: Text.WordWrap
             }
 
             Text {
@@ -563,7 +669,7 @@ Item {
             }
 
             Text {
-              visible: !root.canWrite
+              visible: root.deviceType !== "lights" && !root.canWrite && (!!root.device || !mx.installed || !mx.accessible)
               width: parent.width
               text: !mx.installed ? "Install Solaar to configure your devices: omarchy pkg add solaar"
                 : !device ? "No supported device found. Connect your device, then refresh."
@@ -1235,6 +1341,14 @@ Item {
                 bordered: true
                 focusable: true
                 onClicked: root.installLitraRules()
+              }
+              Text {
+                width: parent.width
+                text: I18n.t(root.lang, "settings.memory")
+                color: root.dim
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+                wrapMode: Text.WordWrap
               }
             }
 
