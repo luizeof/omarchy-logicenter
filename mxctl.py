@@ -423,7 +423,9 @@ def serialize_setting(setting, live: bool = False) -> dict | None:
 
 
 def device_id(dev) -> str:
-    for attr in ("serial", "unitId"):
+    # unitId is the HID++ identity and survives a Bluetooth reconnect. The
+    # serial field can be the Bluetooth MAC on some Solaar handles.
+    for attr in ("unitId", "serial"):
         value = getattr(dev, attr, None)
         if value:
             return str(value)
@@ -1450,6 +1452,149 @@ def profiles_file() -> Path:
     return profiles_dir() / "profiles.json"
 
 
+# Per-device memory: the last value of each hardware setting, keyed by the
+# stable HID++ unit id. Restored when the device is opened or reconnects.
+DEVICE_STORE_VERSION = 1
+DEVICE_STORE_MAX_BYTES = 262144
+DEVICE_STORE_SKIP = {"divert-keys", "change-host", "change_host"}
+
+
+def device_store_file() -> Path:
+    return profiles_dir() / "devices.json"
+
+
+def load_device_settings() -> dict:
+    empty = {"version": DEVICE_STORE_VERSION, "devices": {}}
+    path = device_store_file()
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    except FileNotFoundError:
+        return empty
+    except OSError as exc:
+        if _is_nofollow_error(exc):
+            return empty
+        raise
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return empty
+        raw = os.read(fd, DEVICE_STORE_MAX_BYTES + 1)
+    finally:
+        os.close(fd)
+    if not raw or len(raw) > DEVICE_STORE_MAX_BYTES:
+        return empty
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except Exception:
+        return empty
+    if not isinstance(data, dict) or data.get("version") != DEVICE_STORE_VERSION:
+        return empty
+    if not isinstance(data.get("devices"), dict):
+        return empty
+    clean = {}
+    for key, entry in data["devices"].items():
+        if not isinstance(entry, dict) or not isinstance(entry.get("settings"), dict):
+            continue
+        clean[str(key)] = {
+            "name": str(entry.get("name") or ""),
+            "settings": {str(k): v for k, v in entry["settings"].items()},
+            "updated": int(entry.get("updated") or 0),
+        }
+    return {"version": DEVICE_STORE_VERSION, "devices": clean}
+
+
+def write_device_settings(data: dict) -> None:
+    write_bytes(
+        device_store_file(),
+        (json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"),
+    )
+
+
+def device_alias_keys(dev) -> list[str]:
+    keys = []
+    for value in (
+        device_id(dev),
+        getattr(dev, "unitId", None),
+        getattr(dev, "serial", None),
+        Path(str(getattr(dev, "path", "") or "")).name,
+    ):
+        text = str(value or "")
+        if text and text not in keys:
+            keys.append(text)
+    return keys
+
+
+def device_store_entry(data: dict, dev) -> tuple[str, dict | None]:
+    devices = data.get("devices") or {}
+    for alias in device_alias_keys(dev):
+        if alias in devices:
+            return alias, devices[alias]
+    return "", None
+
+
+def save_device_setting(dev, setting_name: str, key, value) -> None:
+    if setting_name in DEVICE_STORE_SKIP:
+        return
+    flat = setting_name if key in (None, "") else f"{setting_name}:{key}"
+    data = load_device_settings()
+    alias, entry = device_store_entry(data, dev)
+    canonical = device_id(dev)
+    if entry is None:
+        entry = {"name": "", "settings": {}, "updated": 0}
+        data["devices"][canonical] = entry
+    elif alias and alias != canonical:
+        data["devices"].pop(alias, None)
+        data["devices"][canonical] = entry
+    entry["name"] = plain_hid_text(str(getattr(dev, "name", "") or ""))
+    entry["settings"][flat] = jsonable(value)
+    entry["updated"] = int(time.time())
+    write_device_settings(data)
+
+
+def restore_device_settings(mods, dev, report=None) -> int:
+    data = load_device_settings()
+    _, entry = device_store_entry(data, dev)
+    if not entry or not entry.get("settings"):
+        return 0
+    try:
+        mods["configuration"].attach_to(dev)
+    except Exception:
+        pass
+    raw = list(getattr(dev, "settings", None) or [])
+    if not any(item is not None for item in raw):
+        try:
+            mods["settings_templates"].check_feature_settings(dev, raw)
+        except Exception:
+            pass
+    restored = 0
+    for flat, value in entry["settings"].items():
+        name, _, key = str(flat).partition(":")
+        if name in DEVICE_STORE_SKIP:
+            continue
+        setting = find_setting(dev, name)
+        if setting is None:
+            continue
+        try:
+            apply_setting(setting, key or None, value)
+            restored += 1
+        except Exception as exc:
+            if report:
+                report(f"Could not restore {name}: {friendly_error(exc)}")
+    return restored
+
+
+def restore_all_device_settings(mods, opened, report=None) -> int:
+    restored = 0
+    for dev in iter_devices(opened):
+        if not device_is_online(dev):
+            continue
+        try:
+            restored += restore_device_settings(mods, dev, report)
+        except Exception as exc:
+            if report:
+                report(f"Could not restore {plain_hid_text(getattr(dev, 'name', 'device'))}: {friendly_error(exc)}")
+    return restored
+
+
 def load_profiles() -> dict:
     empty = {"version": 1, "profiles": []}
     path = profiles_file()
@@ -1670,7 +1815,8 @@ def profile_apply(mods, opened, cmd: dict) -> None:
         if setting is None:
             continue
         key = row.get("key")
-        apply_setting(setting, None if key in ("", None) else key, row.get("value"))
+        result = apply_setting(setting, None if key in ("", None) else key, row.get("value"))
+        save_device_setting(dev, setting.name, key, result if result is not None else row.get("value"))
 
 
 def load_actions() -> list[dict]:
@@ -1771,7 +1917,8 @@ def apply_cmd(mods, opened, cmd: dict) -> None:
         raise RuntimeError(f"no setting '{cmd.get('setting')}'")
     key = cmd.get("key")
     value = cmd.get("value")
-    apply_setting(setting, None if key in ("", None) else key, value)
+    result = apply_setting(setting, None if key in ("", None) else key, value)
+    save_device_setting(dev, setting.name, key, result if result is not None else value)
 
 
 def cmd_spool_name() -> str:
@@ -2025,6 +2172,8 @@ def serve_command() -> int:
     starting["progress"] = progress_payload(0, max(len(hid_devices), 1), "Opening devices", "open")
     publish(starting)
     opened, permission_error = open_devices(mods)
+    if mods is not None:
+        restore_all_device_settings(mods, opened, report=lambda message: None)
     from mxactions import ActionRuntime
     from mxpointer import PointerRuntime
     actions = None
@@ -2064,6 +2213,7 @@ def serve_command() -> int:
             try:
                 close_all(mods)
                 opened, permission_error = open_devices(mods)
+                restore_all_device_settings(mods, opened, report=lambda message: None)
                 hid_devices, adapters = scan_hidraw_with_battery()
                 payload = collect_status(
                     mods,
@@ -2123,6 +2273,7 @@ def serve_command() -> int:
                         try:
                             close_all(mods)
                             opened, permission_error = open_devices(mods)
+                            restore_all_device_settings(mods, opened, report=lambda message: None)
                             hid_devices, adapters = scan_hidraw_with_battery()
                             payload = collect_status(
                                 mods,
@@ -2147,6 +2298,8 @@ def serve_command() -> int:
                 if plan["reopen"]:
                     opened = prune_dead(opened)
                     opened, permission_error = add_new_devices(mods, opened)
+                    if mods is not None:
+                        restore_all_device_settings(mods, opened, report=lambda message: None)
                 for cmd in cmds:
                     try:
                         if cmd.get("op") in ("action-save", "action-delete"):
