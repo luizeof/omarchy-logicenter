@@ -16,11 +16,12 @@ Logitech's desktop software does not exist on Linux. Solaar exposes the HID++ pr
 
 - **One deck for every MX device** — mice, keyboards, and future models through the same dynamic HID++ discovery.
 - **Beautiful by default** — theme-aware surfaces, an icon sidebar, clear cards, and no raw protocol noise.
-- **Keyboard-first** — every section is reachable from the keyboard (`Ctrl+1` … `Ctrl+5`), and the whole app follows Omarchy's focus and motion language.
+- **Keyboard-first** — every section is reachable from the keyboard (`Ctrl+1` … `Ctrl+9`), and the whole app follows Omarchy's focus and motion language.
 - **Actions, not just settings** — open the Omarchy menu, run built-in commands, launch apps, send shortcuts, or chain a mixed sequence.
-- **Truly local** — profiles, actions, and pointer preferences stay on your computer. No account, no cloud, no telemetry.
+- **Truly local** — profiles, actions, pointer preferences, and per-device memories stay on your computer. No account, no cloud, no telemetry.
+- **Mouse, Keyboard, Lights** — separate workspaces for each device type, so a mouse never shows keyboard-only rows and a keyboard never shows pointer settings.
 
-See [ROADMAP.md](ROADMAP.md) for new device profiles, more translations, and migration notes. Release notes live in [CHANGELOG.md](CHANGELOG.md).
+See [docs/DEVICE-MATRIX.md](docs/DEVICE-MATRIX.md) for every MX mouse and keyboard family, the known control IDs, and what is software-mappable. See [ROADMAP.md](ROADMAP.md) for new device profiles and translations. Release notes live in [CHANGELOG.md](CHANGELOG.md).
 
 ## Screenshots
 
@@ -49,6 +50,12 @@ LogiCenter asks each device which HID++ controls it exposes. It is not limited t
 POP Keys and POP Mouse are detected by name. Their HID++ controls appear automatically; the editor adds labels and presets for emoji, dictation, capture, mic mute, AI, context-menu, lock, and print-screen keys.
 
 **MX Master 4 note:** the new haptic / Actions Ring button is exposed as control `416` and is labeled **Actions Ring (Haptic)**. Assign it the Omarchy menu, a built-in command, an app, or a sequence.
+
+### Per-device memory
+
+LogiCenter remembers the last value of every hardware setting, per device, in `~/.config/logicenter/devices.json`. The key is the stable HID++ `unitId`, not the Bluetooth MAC, so a disconnect/reconnect does not orphan the settings. When a device opens or reconnects, the helper reapplies its stored values before publishing the snapshot.
+
+This is separate from **Setups**: a setup is a named snapshot you apply manually; the per-device memory is the automatic “put it back the way I left it” layer. Actions, pointer acceleration, and setups are also keyed per device.
 
 ### Custom keys on MX and POP keyboards
 

@@ -5,6 +5,40 @@ All notable changes to LogiCenter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-11-29
+
+### Added
+
+- **Separate Mouse, Keyboard, and Lights workspaces** — the sidebar starts with
+  a type selector, and each type gets its own navigation: Cursor & wheel,
+  Controls & shortcuts, Computers, Setups, and Fine tuning for mice; Keyboard,
+  Keys & shortcuts, and the same device pages for keyboards; Litra devices and
+  Setup for lights. The compact layout has the same type selector.
+- **Per-device memory** — every hardware setting changed through the UI is
+  stored in `~/.config/logicenter/devices.json` keyed by the stable HID++
+  `unitId`. Settings are reapplied when the device opens or reconnects, for any
+  number of connected mice and keyboards.
+- **All-mouse labels and presets** — middle, back, forward, gesture,
+  SmartShift, DPI, Actions Ring, and POP emoji controls get labels and presets
+  across MX Master, Anywhere, Vertical, Ergo, Lift, and POP Mouse.
+- **[Device and control matrix](docs/DEVICE-MATRIX.md)** — every MX mouse and
+  keyboard family, the known CIDs, what is software-mappable, and what is only
+  a hardware remap or a scroll axis.
+- Stable identity preference: `unitId` before `serial`, so a Bluetooth
+  reconnect cannot orphan an action or pointer preference.
+
+### Changed
+
+- The type tabs replace the grouped dropdown; the picker now lists only devices
+  of the active type.
+- Manifest version is now `0.4.0`.
+
+### Tests
+
+- 132 Python tests plus the JavaScript model checks, including per-device
+  store round-trips, alias migration, restore/skip rules, and the full keyboard
+  and mouse preset matrix.
+
 ## [0.3.1] - 2026-11-29
 
 ### Added
