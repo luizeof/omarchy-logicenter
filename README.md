@@ -208,7 +208,7 @@ Omarchy's app launcher reads the entry automatically.
 
 ### Buttons & actions / Keys & actions
 
-- **Shortcut / sequence** — a key chord, or up to eight shortcuts.
+- **Shortcut / sequence** — a key chord, or up to sixteen steps.
 - **Directional gestures** — click plus up/down/left/right. Each field accepts a shortcut or one action line.
 - **Omarchy menu** — toggle, summon, or close the menu. Choose `root`, `system`, `theme`, `keybindings`, `region`, `about`, or a custom submenu id.
 - **Omarchy command** — a fixed whitelist of built-in actions: night light, idle, bar, full-screen desktop, animations, do not disturb, screensaver, suspend, theme sync, screenshots, OCR, QR, screen recording, clipboard, emoji, keybindings, lock, logout, reboot, shutdown.
@@ -264,7 +264,7 @@ Unknown keys fall back to English, so a partial translation is always safe.
 
 ## Keyboard support
 
-- Use `Ctrl+1` … `Ctrl+5` to jump between sections.
+- Use `Ctrl+1` … `Ctrl+9` to jump between sections.
 - `Tab` / `Shift+Tab` move through controls; `Enter` / `Space` activate.
 - `Escape` closes the window.
 - `Ctrl+R` refreshes.
