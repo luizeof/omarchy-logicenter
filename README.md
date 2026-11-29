@@ -157,6 +157,18 @@ Add a keybinding in `~/.config/hypr/bindings.lua`:
 o.bind("SUPER + CTRL + M", "LogiCenter", "omarchy-shell shell summon io.github.luizeof.logicenter '{}'")
 ```
 
+Optional: float the settings window and hide the shell titlebar. LogiCenter has its own **Close** button, so the extra window controls are redundant:
+
+```lua
+hl.window_rule({
+  match = { title = "^LogiCenter$" },
+  float = true,
+  center = true,
+  size = { 1100, 820 },
+  ["hyprbars:no_bar"] = true,
+})
+```
+
 Install the app icon, then add a desktop entry at `~/.local/share/applications/logicenter.desktop`:
 
 ```sh
