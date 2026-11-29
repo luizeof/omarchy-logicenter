@@ -5,6 +5,23 @@ All notable changes to LogiCenter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-11-29
+
+### Added
+
+- **Full custom-key coverage for MX Keys and POP keyboards** — emoji variants
+  (`260`–`264`, `419`–`422`), dictation (`259`), capture (`266`), mic mute
+  (`284`), do not disturb (`285`), cut/copy/paste (`425`–`427`), AI (`436`),
+  context menu (`234`), lock (`111`), and print screen (`191`).
+- Emoji keys get Emoji picker/Clipboard presets; cut/copy/paste get
+  `CTRL+x`/`CTRL+c`/`CTRL+v`; dictation gets `omarchy dictation toggle`.
+- MX Master 3/3S buttons remain first-class triggers with the same presets as
+  the MX Master 4.
+
+### Changed
+
+- Manifest version is now `0.3.1`.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added

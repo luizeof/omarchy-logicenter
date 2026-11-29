@@ -50,6 +50,26 @@ POP Keys and POP Mouse are detected by name. Their HID++ controls appear automat
 
 **MX Master 4 note:** the new haptic / Actions Ring button is exposed as control `416` and is labeled **Actions Ring (Haptic)**. Assign it the Omarchy menu, a built-in command, an app, or a sequence.
 
+### Custom keys on MX and POP keyboards
+
+LogiCenter exposes the keyboard's custom HID++ keys as triggers, the same way it exposes the MX Master buttons. The editor labels them and offers quick presets:
+
+| Key | CID | Presets / behavior |
+| --- | --- | --- |
+| Emoji and POP emoji keys | `260`–`264`, `419`–`422` | Emoji picker, Clipboard |
+| Dictation | `259` | `omarchy dictation toggle`, Clipboard |
+| Screen capture | `266` | Screenshot region, OCR |
+| Mic mute | `284` | Do not disturb, Lock |
+| Do not disturb | `285` | Do not disturb, Lock |
+| Cut / Copy / Paste | `425` / `426` / `427` | `CTRL+x`, `CTRL+c`, `CTRL+v`, Clipboard |
+| AI key | `436` | Omarchy menu, Clipboard |
+| Context menu | `234` | Omarchy menu, Clipboard |
+| Lock | `111` | Lock, Do not disturb |
+| Print Screen | `191` | Screenshot region, OCR |
+| Host 1–3 | `209`–`211` | Shown as Easy Switch keys; assign any command |
+
+MX Master 3/3S buttons are first-class triggers too: middle, back, forward, gesture, and SmartShift all appear in the editor with presets, just like the MX Master 4 Actions Ring. There is no model allowlist; the controls come from the device's `divert-keys` list.
+
 ### Logitech Litra lights
 
 Litra Glow, Beam, and Beam LX use a separate USB HID protocol, so they are not discovered through Solaar. LogiCenter speaks that protocol directly — there is no external `litra` CLI or binary to install.
