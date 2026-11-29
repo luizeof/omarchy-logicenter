@@ -46,7 +46,7 @@ normal clicking. The thumb wheel is a scroll axis, not a button.
 | MX Mechanical Mini for Mac / Business | Compact row | Media, backlight, dictation/emoji where reported | 209–211 | Setting |
 | Craft | Full row + crown | Media, dictation/emoji where reported | 209–211 | Setting |
 | POP Keys | Compact row | Emoji 260–263, 419–422; Emoji 264; Dictation 259; Capture 266; Mic mute 284; Cut/Copy/Paste 425–427 | 209–211 | — |
-| POP Icon Keys | Compact row | Emoji variants, Dictation, Capture, Mic mute, Cut/Copy/Paste | 209–211 | — |
+| POP Icon / POP Icon Keys | Compact row | Emoji variants, Dictation, Capture, Mic mute, Cut/Copy/Paste | 209–211 | — |
 
 Key IDs:
 

@@ -5,6 +5,19 @@ All notable changes to LogiCenter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] - 2026-11-29
+
+### Fixed
+
+- Recognize **POP Icon** by name even when the HID `kind` is `unknown`, so it
+  lands in the Keyboard workspace instead of Other. The POP family label is
+  now **POP Icon** (POP Icon Keys is the same family).
+- Added regression checks for the name-only POP Icon classification and label.
+
+### Changed
+
+- Manifest version is now `0.4.2`.
+
 ## [0.4.1] - 2026-11-29
 
 ### Fixed
