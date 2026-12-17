@@ -4,7 +4,7 @@ LogiCenter has three surfaces: the bar widget, the summary popover, and the
 settings window. All three share one `Service` instance and one helper.
 
 The UI follows Omarchy's theme, spacing, and motion. It does not ship its own
-color palette; colors come from `Color`, spacing from `Style`, and typography
+color palette; colors come from `Commons.Color`, spacing from `Style`, and typography
 from the host.
 
 ## Surfaces

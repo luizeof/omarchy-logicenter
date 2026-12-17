@@ -7,6 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Omarchy 4.5 / 4.6+ (Qt 6.12): theme colors are referenced as
+  `Commons.Color.*`, since Qt 6.12's own `QtQuick.Color` type shadows the bare
+  `Color` singleton.
+- The bar widget spans the bar's thickness on vertical (left/right) bars.
+
 ### Docs
 
 - Added the complete manual under [`docs/`](docs/README.md): architecture,
