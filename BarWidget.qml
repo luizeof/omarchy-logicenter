@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -11,10 +12,10 @@ BarWidget {
 
   readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
   readonly property bool popoutSwitchClosing: panelLoader.item ? panelLoader.item.popoutSwitchClosing === true : false
-  readonly property color barForeground: bar ? bar.barForeground : Color.foreground
+  readonly property color barForeground: bar ? bar.barForeground : Commons.Color.foreground
   readonly property color iconColor: {
     if (!mx.hasDevice) return Qt.darker(barForeground, 1.55)
-    if (mx.batteryLow) return bar && bar.urgent ? bar.urgent : Color.urgent
+    if (mx.batteryLow) return bar && bar.urgent ? bar.urgent : Commons.Color.urgent
     return mx.online ? barForeground : Qt.darker(barForeground, 1.55)
   }
 
@@ -77,8 +78,12 @@ BarWidget {
     if ("mx" in target) target.mx = mx
   }
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  // Vertical bars (left/right) stack widgets along Y: the icon takes one slot
+  // of height and spans the bar's thickness. Horizontal bars run along X and
+  // span the bar's height. BarIconButton picks the matching slot axis itself;
+  // the cross axis is pinned to barSize so the hover/press area fills the bar.
+  implicitWidth: root.vertical ? Math.max(button.implicitWidth, root.barSize) : button.implicitWidth
+  implicitHeight: root.vertical ? button.implicitHeight : Math.max(button.implicitHeight, root.barSize)
 
   onBarChanged: {
     resolveService()
@@ -157,9 +162,9 @@ BarWidget {
       MxIcon {
         iconSize: Style.bar.iconCanvas
         color: root.iconColor
-        cutoutColor: root.bar ? root.bar.background : Color.background
+        cutoutColor: root.bar ? root.bar.background : Commons.Color.background
         lowBattery: mx.batteryLow
-        badgeColor: root.bar && root.bar.urgent ? root.bar.urgent : Color.urgent
+        badgeColor: root.bar && root.bar.urgent ? root.bar.urgent : Commons.Color.urgent
       }
     }
     onPressed: function(buttonCode) {

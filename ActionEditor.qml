@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 import "I18n.js" as I18n
@@ -31,7 +32,7 @@ Column {
   readonly property bool gestureCapable: !!selected && (selected.divert.choices || []).some(function(c) { return Number(c.id) === 2 })
   readonly property var presets: editor.control ? Model.controlPresets(device, editor.selected || { key: editor.control }) : []
   readonly property var assignments: (service.actions || []).filter(function(r) { return device && r.device === String(device.id) })
-  readonly property color muted: Qt.alpha(Color.foreground, 0.65)
+  readonly property color muted: Qt.alpha(Commons.Color.foreground, 0.65)
   readonly property bool active: device && ((service.actionRuntime || {}).activeDevices || []).indexOf(String(device.id)) !== -1
   readonly property var actionOptions: (service && service.actionOptions) ? service.actionOptions : ({ commands: [], launchers: [], menuRoutes: [] })
   readonly property var routeOptions: {
@@ -183,7 +184,7 @@ Column {
   Text {
     width: parent.width
     text: I18n.t(editor.lang, "actions.title")
-    color: Color.foreground
+    color: Commons.Color.foreground
     font.family: Style.font.family
     font.pixelSize: Style.font.subtitle
     font.bold: true
@@ -201,7 +202,7 @@ Column {
     width: parent.width
     text: (service.actionRuntime || {}).error || ""
     textFormat: Text.PlainText
-    color: Color.urgent
+    color: Commons.Color.urgent
     font.family: Style.font.family
     font.pixelSize: Style.font.bodySmall
     wrapMode: Text.WordWrap
@@ -258,7 +259,7 @@ Column {
       Text {
         width: parent.width
         text: I18n.t(editor.lang, "actions.presets")
-        color: Color.foreground
+        color: Commons.Color.foreground
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
         font.bold: true
@@ -396,15 +397,15 @@ Column {
         onTextChanged: if (activeFocus) editor.sequenceText = text
         placeholderText: "CTRL+c\nmenu toggle system\ncommand nightlight-toggle\nlaunch browser\nlaunch webapp https://youtube.com"
         wrapMode: TextEdit.Wrap
-        color: Color.foreground
+        color: Commons.Color.foreground
         placeholderTextColor: editor.muted
-        selectionColor: Qt.alpha(Color.accent, 0.35)
+        selectionColor: Qt.alpha(Commons.Color.accent, 0.35)
         font.family: Style.font.family
         font.pixelSize: Style.font.body
         padding: Style.space(12)
         background: Rectangle {
-          color: Qt.alpha(Color.foreground, 0.035)
-          border.color: parent.activeFocus ? Color.accent : Qt.alpha(Color.foreground, 0.18)
+          color: Qt.alpha(Commons.Color.foreground, 0.035)
+          border.color: parent.activeFocus ? Commons.Color.accent : Qt.alpha(Commons.Color.foreground, 0.18)
           radius: Style.cornerRadius
         }
         Accessible.name: "Macro chain"
@@ -434,15 +435,15 @@ Column {
       onTextChanged: if (activeFocus) editor.steps = text
       placeholderText: editor.mode === "gesture" ? "CTRL+c\nOne shortcut or action per line" : "CTRL+c\nOne shortcut per line, up to 8 steps"
       wrapMode: TextEdit.Wrap
-      color: Color.foreground
+      color: Commons.Color.foreground
       placeholderTextColor: editor.muted
-      selectionColor: Qt.alpha(Color.accent, 0.35)
+      selectionColor: Qt.alpha(Commons.Color.accent, 0.35)
       font.family: Style.font.family
       font.pixelSize: Style.font.body
       padding: Style.space(12)
       background: Rectangle {
-        color: Qt.alpha(Color.foreground, 0.035)
-        border.color: parent.activeFocus ? Color.accent : Qt.alpha(Color.foreground, 0.18)
+        color: Qt.alpha(Commons.Color.foreground, 0.035)
+        border.color: parent.activeFocus ? Commons.Color.accent : Qt.alpha(Commons.Color.foreground, 0.18)
         radius: Style.cornerRadius
       }
       Accessible.name: "Key steps"
@@ -515,7 +516,7 @@ Column {
       Text {
         anchors.verticalCenter: parent.verticalCenter
         text: editor.active ? ("● " + I18n.t(editor.lang, "actions.running")) : I18n.t(editor.lang, "actions.starts")
-        color: editor.active ? Color.accent : editor.muted
+        color: editor.active ? Commons.Color.accent : editor.muted
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
       }
@@ -536,7 +537,7 @@ Column {
       width: parent.width
       height: savedRow.implicitHeight + Style.space(24)
       radius: Style.cornerRadius
-      color: Qt.alpha(Color.foreground, 0.035)
+      color: Qt.alpha(Commons.Color.foreground, 0.035)
       Row {
         id: savedRow
         anchors.centerIn: parent
@@ -550,7 +551,7 @@ Column {
             text: Model.controlLabel(device, editor.controls.filter(function(c) { return c.key === modelData.control })[0] || { key: modelData.control })
             textFormat: Text.PlainText
             elide: Text.ElideRight
-            color: Color.foreground
+            color: Commons.Color.foreground
             font.family: Style.font.family
             font.pixelSize: Style.font.body
           }

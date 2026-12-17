@@ -110,8 +110,11 @@ commit/PR.
 
 ### QML
 
-- Use `qs.Commons` / `qs.Ui` and theme tokens (`Color`, `Style`). Do not
+- Use `qs.Commons` / `qs.Ui` and theme tokens (`Commons.Color`, `Style`). Do not
   hardcode colors or pixel sizes.
+- Always write `Commons.Color.*` (with `import qs.Commons as Commons`), never
+  bare `Color.*`: Qt 6.12 (Omarchy 4.5 / 4.6+) adds a `QtQuick.Color` type that
+  shadows it.
 - Put user-visible strings in `I18n.js`.
 - Keep the `window.width < Style.space(900)` compact layout usable.
 - Use `Service` methods, not raw processes.
